@@ -70,6 +70,9 @@ test('PostgreSQL preview and signed webhook share multilingual search without ex
     const detail=await say('1');
     assert.equal(detail.links[1].href,'/jobs/'+household+'/apply');
     assert.doesNotMatch(JSON.stringify(detail),/Private Street|private@example/);
+    const publicListing=(await json('/jobs/'+household)).data.job;
+    assert.equal(publicListing.location,'Hyderabad');
+    assert.doesNotMatch(JSON.stringify(publicListing),/Private Street|private@example/);
     await say('0');
     const status=await say('2');
     assert.deepEqual(status.links.map(link=>link.href),['/seeker/dashboard?view=applications']);

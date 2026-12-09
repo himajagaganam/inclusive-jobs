@@ -1,3 +1,4 @@
+import { adminNav } from './navigation.js';
 import { useTranslation } from 'react-i18next';
 import { categories, educationLevels, payPeriods, providerTypes } from '../../../../shared/marketplace.mjs';
 import Status from '../ui/Status.jsx';
@@ -6,11 +7,6 @@ import { dashboardRequest } from '../../services/dashboard.js';
 import { employmentType, facilityName, salaryRange, verificationLabels, workMode } from '../../utils/jobs.js';
 import { Counts, FormMessage } from './DashboardControls.jsx';
 
-export const adminNav = [
-  ['Provider verification', 'providers'], ['Job moderation', 'reviews'], ['User management', 'users'],
-  ['Audit activity', 'activity'], ['Notifications', 'notifications'],
-  ['Recruitment reports','reports'],
-];
 
 const actions = {
   organization_verified: 'Provider approved', organization_rejected: 'Provider rejected',

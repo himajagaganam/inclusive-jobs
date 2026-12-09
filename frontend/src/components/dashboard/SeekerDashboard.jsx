@@ -9,11 +9,6 @@ import JobCard from '../jobs/JobCard.jsx';
 import Status from '../ui/Status.jsx';
 import { Choice, Field, FormMessage, states } from './DashboardControls.jsx';
 
-export const seekerNav = [
-  ['Discover jobs', '/jobs'], ['Saved jobs', 'saved'], ['Profile', 'profile'],
-  ['Notifications', 'notifications'],
-  ['My applications', 'applications'], ['NGO assistance', 'assistance'],
-];
 
 function Profile({ value }) {
   const { t } = useTranslation();
@@ -136,7 +131,7 @@ function SaveControl({ jobId, open }) {
 export default function SeekerDashboard({ view }) {
   const { t } = useTranslation();
   const profile = useDashboardData(view === 'profile' ? '/seeker/profile' : null);
-  const jobs = useJobs();
+  const jobs = useJobs(undefined, view === 'overview');
   if (view === 'saved') return <SavedJobs />;
   if (view === 'profile') {
     if (profile.error) return <Status kind="error" title={t(profile.error)} onRetry={profile.reload} />;

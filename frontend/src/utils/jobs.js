@@ -7,6 +7,7 @@ export const verificationLabels = { verified: 'Verified', pending: 'Verification
 const knownFacilities = new Set(['Wheelchair access', 'Accessible restrooms', 'Assistive technology', 'Flexible working hours', 'Remote work', 'Screen reader compatibility', 'Sign language assistance', 'Quiet workspace']);
 export const facilityName = (value, t) => knownFacilities.has(value) ? t(value) : value;
 export const isDemo = job => job.is_demo || /\(fictional demo\)$/i.test(job.organization.name);
+export const jobLocation = (value, t) => ['Remote','Not specified'].includes(value) ? t(value) : value;
 export const confirmedFeatures = job => (job.accessibility_features ?? []).filter(feature => feature.status === 'confirmed');
 
 export function salaryRange(job, language) {

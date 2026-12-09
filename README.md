@@ -97,3 +97,7 @@ Candidates can open Recommended for you or ask the assistant to show recommendat
 ## Stage 9 WhatsApp assistance
 
 Open WhatsApp preview in the footer to search real jobs in English, Telugu or Hindi. No messaging credentials are required. Run npm.cmd run whatsapp:test for isolated mock-transport coverage. The [WhatsApp guide](docs/WHATSAPP.md) covers optional live setup.
+
+## Stage 10 production readiness
+
+Use the [deployment guide](docs/DEPLOYMENT.md) to configure the single Express service on Render with Neon. The [release verification record](docs/RELEASE_VERIFICATION.md) covers browser checks, security, bundle size and remaining manual verification.

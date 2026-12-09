@@ -101,3 +101,11 @@ Added the PostgreSQL pool, database health route, public jobs routes, a guarded 
 - Automated suites passed 45 tests with zero failures and zero skips. The production build passed with a Vite initial-chunk size warning.
 - The local Cloud integration and click-to-chat support remain unconfigured. Live Meta delivery and screen-reader testing remain pending. See [WhatsApp assistance](WHATSAPP.md) for configuration and retention details.
 - Edge verified English, Telugu and Hindi searches, job details, keyboard submission from the preview, loading and error recovery, and the authenticated application and provider recruitment handoff. Axe reported zero violations in the two audited preview states. The 320-pixel high-contrast view with 200% text reflowed without horizontal scrolling.
+
+## Stage 10 final verification and production readiness
+
+- Added single-service Express production hosting, Render configuration and a deployment guide. API JSON errors remain separate from SPA navigation. Increased public job read protection and limited household and individual job locations to recognized cities in public and recruitment responses.
+- Split locale dictionaries and lazy-loaded dashboard views. The initial JavaScript entry fell from 545.40 kB to 377.69 kB minified. English now loads as a separate 57.52 kB dictionary. Vite's bundle size warning cleared.
+- Applied migration 007 to the confirmed Neon development database, confirmed it was tracked, and verified the repeat run made no changes. The job count remained 48. Repeat demo seeding was verified only in an isolated schema. Read-only plans did not justify adding indexes.
+- The isolated cross-account Edge journey and a separate end-to-end keyboard application both passed. Real 200% Edge tab zoom and 200% in-app text were verified separately. The final responsive sweep found no horizontal overflow on the seven sampled public routes at five widths. Eleven targeted axe scans returned zero violations.
+- Automated totals were 46 passed, zero failed and zero skipped. Production and full npm audits reported zero known vulnerabilities. Simulated speech and WhatsApp mock transport were verified. Live Render deployment, live Meta messaging, native-speaker review, physical speech and screen-reader testing remain pending.

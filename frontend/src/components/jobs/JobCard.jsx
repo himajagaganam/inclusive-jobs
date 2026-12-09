@@ -1,7 +1,7 @@
 import { ArrowUpRight, BriefcaseBusiness, MapPin } from 'lucide-react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { confirmedFeatures, facilityName, employmentType, isDemo, salaryRange, workMode } from '../../utils/jobs.js';
+import { confirmedFeatures, facilityName, employmentType, isDemo, jobLocation, salaryRange, workMode } from '../../utils/jobs.js';
 import { availabilityLabels, categories, payPeriods } from '../../../../shared/marketplace.mjs';
 
 export default function JobCard({ job, children }) {
@@ -18,7 +18,7 @@ export default function JobCard({ job, children }) {
         <h3><Link to={`/jobs/${job.id}`} lang={job.content_language}>{job.title}</Link></h3>
         <p className="muted">{job.organization.name.replace(/ \(Fictional Demo\)$/i, '')}</p>
       </div>
-      <p className="job-location"><MapPin size={16} aria-hidden="true" />{job.location === 'Remote' ? t('Remote') : job.location}</p>
+      <p className="job-location"><MapPin size={16} aria-hidden="true" />{jobLocation(job.location, t)}</p>
       <div className="badges">
         {job.work_mode && <span className="badge">{t(workMode(job.work_mode))}</span>}
         {job.employment_type && <span className="badge">{t(employmentType(job.employment_type))}</span>}

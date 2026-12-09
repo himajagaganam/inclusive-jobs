@@ -9,12 +9,6 @@ import { dashboardRequest } from '../../services/dashboard.js';
 import { verificationLabels } from '../../utils/jobs.js';
 
 const statuses = ['draft', 'pending', 'published', 'paused', 'closed', 'rejected', 'expired'];
-export const providerNav = [
-  ['Post a job', 'post'], ['My jobs', 'jobs'], ['Draft jobs', 'draft'], ['Published jobs', 'published'],
-  ['Pending review', 'pending'], ['Paused jobs', 'paused'], ['Closed jobs', 'closed'],
-  ['Provider profile', 'profile'], ['Notifications', 'notifications'],
-  ['Recruitment', 'recruitment'],
-];
 
 function ProviderProfile({ provider, role, reload }) {
   const { t } = useTranslation();

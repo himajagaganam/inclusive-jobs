@@ -7,6 +7,7 @@ import { FormMessage } from '../components/dashboard/DashboardControls.jsx';
 import Status from '../components/ui/Status.jsx';
 import usePageTitle from '../hooks/usePageTitle.js';
 import { useDashboardAction, useDashboardData } from '../hooks/useDashboardData.js';
+import { jobLocation } from '../utils/jobs.js';
 import { dashboardRequest } from '../services/dashboard.js';
 
 export default function ApplicationPage() {
@@ -38,7 +39,7 @@ export default function ApplicationPage() {
     {state.loading && <Status kind="loading" />}
     {state.data && <section className="card detail-card stage5-panel">
       <h2 dir="auto">{state.data.job.title}</h2>
-      <p>{state.data.job.provider} · {state.data.job.location}</p>
+      <p>{state.data.job.provider} · {jobLocation(state.data.job.location, t)}</p>
       {state.data.existing ? <Link className="button button-primary" to={`/seeker/dashboard?view=application&id=${state.data.existing}`}>{t('View your application')}</Link> : <>
         <h3>{t('Information shared with this job provider')}</h3>
         <CandidateSnapshot profile={state.data.profile} />

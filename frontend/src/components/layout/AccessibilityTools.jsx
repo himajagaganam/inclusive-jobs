@@ -1,5 +1,5 @@
 import { Accessibility, Globe2, X } from 'lucide-react';
-import { useId, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAccessibility } from '../../context/AccessibilityContext.jsx';
 import { textSizes, themes } from '../../context/accessibilityPreferences.js';
@@ -17,6 +17,7 @@ function PreferenceSelect({ label, value, onChange, choices }) {
 export default function AccessibilityTools() {
   const dialog = useRef(null);
   const opener = useRef(null);
+  const [languageError, setLanguageError] = useState(false);
   const { t, i18n } = useTranslation();
   const { preferences, setPreference, reset } = useAccessibility();
   const translateChoices = choices => Object.fromEntries(Object.entries(choices).map(([key, label]) => [key, t(label)]));
@@ -27,10 +28,14 @@ export default function AccessibilityTools() {
       <div className="language-picker">
         <Globe2 size={17} aria-hidden="true" />
         <label className="sr-only" htmlFor="site-language">{t('Language')}</label>
-        <select id="site-language" value={i18n.resolvedLanguage} onChange={event => selectLanguage(event.target.value)}>
+        <select id="site-language" value={i18n.resolvedLanguage} onChange={async event => {
+          setLanguageError(false);
+          setLanguageError(!(await selectLanguage(event.target.value)));
+        }}>
           {Object.entries(languages).map(([code, label]) => <option key={code} value={code} lang={code}>{label}</option>)}
         </select>
       </div>
+      {languageError && <p role="alert">{t('Could not load that language. Try again.')}</p>}
       <button ref={opener} className="button button-outline" type="button" onClick={() => dialog.current.showModal()} aria-haspopup="dialog">
         <Accessibility size={18} aria-hidden="true" />{t('Accessibility settings')}
       </button>

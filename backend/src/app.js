@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
@@ -13,7 +16,8 @@ import { handleError, notFound } from './middleware/errors.js';
 import { createAuthService } from './services/auth.js';
 
 export function createApp(authService = createAuthService(), dashboardService = createDashboardService(), publicJobs,
-  recruitmentService = createRecruitmentService(), messaging = {}) {
+  recruitmentService = createRecruitmentService(), messaging = {},
+  webRoot = process.env.NODE_ENV === 'production' ? fileURLToPath(new URL('../../frontend/dist/', import.meta.url)) : null) {
   const app = express();
   const proxyHops = Number(process.env.TRUST_PROXY_HOPS ?? 0);
   if (!Number.isSafeInteger(proxyHops) || proxyHops < 0) throw new Error('Invalid TRUST_PROXY_HOPS.');
@@ -34,6 +38,19 @@ export function createApp(authService = createAuthService(), dashboardService = 
     if (/^\/(?:employer|seeker|ngo|admin|notifications)(?:\/|$)/.test(request.path)) return dashboardRouter(request, response, next);
     return next();
   });
+  if (webRoot && existsSync(join(webRoot,'index.html'))) {
+    app.use('/assets', express.static(join(webRoot,'assets'), { immutable:true, maxAge:'1y', redirect:false }));
+    const publicAssets = express.static(webRoot,{ index:false, redirect:false });
+    app.use((request,response,next) => {
+      if (/^\/(api|assets)(?:\/|$)/u.test(request.path)) return next();
+      return publicAssets(request,response,next);
+    });
+    app.get('/{*path}', (request,response,next) => {
+      if (/^\/(api|assets)(?:\/|$)/u.test(request.path) || /\.[^/]+$/u.test(request.path)
+          || !request.get('accept')?.includes('text/html')) return next();
+      response.set('Cache-Control','no-cache').sendFile(join(webRoot,'index.html'));
+    });
+  }
   app.use(notFound);
   app.use(handleError);
   return app;

@@ -10,7 +10,7 @@ const pages = {
     sections: [
       ['What you can do now', 'Browse published listings, compare role requirements, and review the workplace accessibility information employers have provided. The current demonstration listings are fictional.'],
       ['Accessibility in practice', 'We use labeled controls, visible keyboard focus, responsive layouts and text descriptions for accessibility statuses. Workplace information can be confirmed, unavailable or unknown.'],
-      ['What comes next', 'Candidate applications, progress tracking, accommodation workflows and opt-in WhatsApp recruitment are planned.'],
+      ['What comes next', 'Job seekers can apply, track progress and request accommodations. The WhatsApp preview can help you discover jobs.'],
     ],
     links: [['/jobs', 'Explore jobs'], ['/contact', 'Get support guidance']],
   },
@@ -36,7 +36,7 @@ const pages = {
   },
   contact: {
     title: 'Support guidance',
-    intro: 'Find help navigating this development version of InclusiveJobs.',
+    intro: 'Find help with accounts, job search and support options.',
     sections: [
       ['Accounts and sign-in', 'Check that you are using the same email address you registered with. If your session has expired, log in again. Password recovery is not available in this version.'],
       ['Job listings', 'Use the job details page to distinguish reported workplace features from information that is unknown. Listings labeled as fictional demos are examples.'],
@@ -46,10 +46,12 @@ const pages = {
   },
   privacy: {
     title: 'Privacy information',
-    intro: 'How the current development version of InclusiveJobs handles account and session information.',
+    intro: 'How InclusiveJobs handles account, recruitment and messaging information.',
     sections: [
       ['Account information', 'Registration stores a name, email, role and a password hash. Employers and NGOs also supply an organization name. Disability information is not required to register.'],
       ['Session information', 'A session cookie keeps you signed in. Logging out clears that cookie from your browser.'],
+      ['Recruitment and consent', 'The job provider can see your submitted work profile and accommodations you share. An NGO can see your work profile only while your permission is active. You can revoke that permission.'],
+      ['Speech and messaging', 'Optional speech recognition may use your browser provider. InclusiveJobs does not store microphone audio. The WhatsApp preview sends no external messages and application status stays behind website sign-in.'],
       ['Public information', 'Public job pages show job and organization information. They do not display candidate profiles, applications or accommodation requests.'],
     ],
     links: [['/contact', 'Support guidance']],

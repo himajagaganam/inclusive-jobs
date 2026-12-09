@@ -4,12 +4,14 @@ import { BrowserRouter } from 'react-router';
 import App from './App.jsx';
 import { AccessibilityProvider } from './context/AccessibilityContext.jsx';
 import './index.css';
-import './i18n/index.js';
+import { localeReady } from './i18n/index.js';
 
-createRoot(document.getElementById('root')).render(
+const root = createRoot(document.getElementById('root'));
+root.render(<p role="status">Loading…</p>);
+localeReady.then(() => root.render(
   <StrictMode>
     <BrowserRouter>
       <AccessibilityProvider><App /></AccessibilityProvider>
     </BrowserRouter>
   </StrictMode>,
-);
+)).catch(() => root.render(<p role="alert">Unable to load InclusiveJobs. Reload the page to try again.</p>));

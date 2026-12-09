@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { check } from '../utils/dashboard-validation.js';
 import { recruitmentEvents } from '../../../shared/recruitment.mjs';
+import { publicLocation } from './public-job-location.js';
 import { audit } from './dashboard-jobs.js';
 
 export const providerRoles = ['employer', 'ngo'];
@@ -16,7 +17,7 @@ const fromApplication = `FROM inclusive_jobs.applications a
 
 export async function accessApplication(run, actor, id, lock = false) {
   const owner = actor.role === 'seeker' ? 'a.seeker_id' : 'o.owner_user_id';
-  const { rows: [application] } = await run(`SELECT a.*, j.title, j.location, j.vacancies, o.name AS provider,
+  const { rows: [application] } = await run(`SELECT a.*, j.title, ${publicLocation}, j.vacancies, o.name AS provider,
     o.owner_user_id AS provider_user_id ${fromApplication}
     WHERE a.id=$1 AND ${owner}=$2 ${lock ? 'FOR UPDATE OF a' : ''}`, [id, actor.id]);
   check(application, 'Application not found.', 404);
@@ -30,7 +31,7 @@ export async function listApplications(run, actor, jobId = null) {
       JOIN inclusive_jobs.organizations o ON o.id=j.organization_id WHERE j.id=$1 AND o.owner_user_id=$2`, [jobId, actor.id]);
     check(rows.length, 'Job not found', 404);
   }
-  const { rows } = await run(`SELECT a.id, a.job_id, a.status, a.created_at, a.updated_at, j.title, j.location,
+  const { rows } = await run(`SELECT a.id, a.job_id, a.status, a.created_at, a.updated_at, j.title, ${publicLocation},
     o.name AS provider, a.candidate_snapshot->>'full_name' AS candidate_name
     ${fromApplication} WHERE ${owner}=$1 AND ($2::int IS NULL OR j.id=$2) ORDER BY a.created_at DESC, a.id DESC`, [actor.id, jobId]);
   const stats = {};
@@ -90,7 +91,7 @@ export async function liveApplicationJob(run, id, lock = false) {
     await run(`SELECT o.id FROM inclusive_jobs.jobs j JOIN inclusive_jobs.organizations o ON o.id=j.organization_id
       JOIN inclusive_jobs.users owner ON owner.id=o.owner_user_id WHERE j.id=$1 FOR UPDATE OF o, owner`, [id]);
   }
-  const { rows: [job] } = await run(`SELECT j.id, j.title, j.location, o.name AS provider, o.owner_user_id
+  const { rows: [job] } = await run(`SELECT j.id, j.title, ${publicLocation}, o.name AS provider, o.owner_user_id
     FROM inclusive_jobs.jobs j JOIN inclusive_jobs.organizations o ON o.id=j.organization_id
     JOIN inclusive_jobs.users owner ON owner.id=o.owner_user_id
     WHERE j.id=$1 AND ${eligibleJob} ${lock ? 'FOR UPDATE OF j' : ''}`, [id]);

@@ -5,7 +5,7 @@ import Status from '../components/ui/Status.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useJobs } from '../hooks/useJobs.js';
 import usePageTitle from '../hooks/usePageTitle.js';
-import { employmentType, facilityName, isDemo, salaryRange, verificationLabels, workMode } from '../utils/jobs.js';
+import { employmentType, facilityName, isDemo, jobLocation, salaryRange, verificationLabels, workMode } from '../utils/jobs.js';
 import { availabilityLabels, categories, educationLevels, payPeriods, providerTypes } from '../../../shared/marketplace.mjs';
 import { describeJobTranslation } from '../services/jobTranslation.js';
 import { ReadJobAloud } from '../components/jobs/VoiceControls.jsx';
@@ -47,7 +47,7 @@ export default function JobDetailsPage() {
           <div className="badges">{isDemo(job) && <span className="badge badge-demo">{t("Fictional demo")}</span>}</div>
           <h1 lang={content.sourceLanguage} dir="auto">{job.title}</h1>
           <p>{job.organization.name}</p>
-          <div className="detail-meta"><span><MapPin size={17} aria-hidden="true" />{job.location === 'Remote' ? t('Remote') : job.location}</span>
+          <div className="detail-meta"><span><MapPin size={17} aria-hidden="true" />{jobLocation(job.location, t)}</span>
             <span className="badge">{t(workMode(job.work_mode))}</span>
             <span className="badge">{t(employmentType(job.employment_type))}</span>
             <span className="badge">{t(availabilityLabels[job.availability])}</span>
@@ -90,7 +90,7 @@ export default function JobDetailsPage() {
                 <div><dt>{t("Organization status")}</dt><dd>{t(verificationLabels[job.organization.verification_status] ?? 'Not specified')}</dd></div>
                 <div><dt>{t("Job provider type")}</dt><dd>{t(providerTypes[job.organization.provider_type])}</dd></div>
                 <div><dt>{t("Job category")}</dt><dd>{job.custom_category || t(categories[job.category])}</dd></div>
-                <div><dt>{t("Location")}</dt><dd>{job.location === 'Remote' ? t('Remote') : job.location}</dd></div>
+                <div><dt>{t("Location")}</dt><dd>{jobLocation(job.location, t)}</dd></div>
                 <div><dt>{t("Work mode")}</dt><dd>{t(workMode(job.work_mode))}</dd></div>
                 <div><dt>{t("Employment type")}</dt><dd>{t(employmentType(job.employment_type))}</dd></div>
                 {job.work_schedule && <div><dt>{t("Work schedule")}</dt><dd lang={content.sourceLanguage} dir="auto">{job.work_schedule}</dd></div>}

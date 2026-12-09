@@ -1,7 +1,8 @@
+import { publicLocation } from './public-job-location.js';
 import { query } from '../config/db.js';
 
 const publishedJobs = `
-  SELECT j.id, j.title, j.description, j.location, j.work_mode, j.employment_type,
+  SELECT j.id, j.title, j.description, ${publicLocation}, j.work_mode, j.employment_type,
          j.min_years_experience, j.salary_min, j.salary_max, j.salary_currency,
          j.published_at,
          j.category, j.custom_category, j.education_level, j.qualifications, j.responsibilities,

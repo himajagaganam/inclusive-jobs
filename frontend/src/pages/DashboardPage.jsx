@@ -2,16 +2,18 @@ import { lazy } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import DashboardShell from '../components/dashboard/DashboardShell.jsx';
-import AdminDashboard, { adminNav } from '../components/dashboard/AdminDashboard.jsx';
-import ProviderDashboard, { providerNav } from '../components/dashboard/ProviderDashboard.jsx';
-import SeekerDashboard, { seekerNav } from '../components/dashboard/SeekerDashboard.jsx';
-import RecruitmentDashboard from '../components/dashboard/RecruitmentDashboard.jsx';
-import RecruitmentReports from '../components/dashboard/RecruitmentReports.jsx';
-import AssistanceDashboard from '../components/dashboard/AssistanceDashboard.jsx';
-import Notifications from '../components/dashboard/Notifications.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import usePageTitle from '../hooks/usePageTitle.js';
 
+import { adminNav, providerNav, seekerNav } from '../components/dashboard/navigation.js';
+
+const AdminDashboard = lazy(() => import('../components/dashboard/AdminDashboard.jsx'));
+const ProviderDashboard = lazy(() => import('../components/dashboard/ProviderDashboard.jsx'));
+const SeekerDashboard = lazy(() => import('../components/dashboard/SeekerDashboard.jsx'));
+const RecruitmentDashboard = lazy(() => import('../components/dashboard/RecruitmentDashboard.jsx'));
+const RecruitmentReports = lazy(() => import('../components/dashboard/RecruitmentReports.jsx'));
+const AssistanceDashboard = lazy(() => import('../components/dashboard/AssistanceDashboard.jsx'));
+const Notifications = lazy(() => import('../components/dashboard/Notifications.jsx'));
 const Recommendations = lazy(() => import('../components/dashboard/Recommendations.jsx'));
 const Analytics = lazy(() => import('../components/dashboard/Analytics.jsx'));
 
