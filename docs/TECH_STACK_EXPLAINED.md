@@ -25,3 +25,7 @@ Stage 2 defines a PostgreSQL schema for Neon. The pg package pools connections a
 ## Stage 4.1
 
 i18next and react-i18next resolve interface phrases by language. CSS custom properties drive themes, typography and motion. The browser Web Speech API can recognize speech or read text where available. These adapters require no application audio storage or paid translation dependency.
+
+## Stage 7 accessibility and localization
+
+Stage 7 uses the existing i18next resources with BCP 47 locales and the browser Intl APIs for locale-sensitive labels and displays. Native dialog and Web Speech APIs provide modal interaction and optional speech. Typed commands use the same parser regardless of speech availability.

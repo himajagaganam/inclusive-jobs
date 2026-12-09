@@ -59,6 +59,7 @@ export default function JobDetailsPage() {
             <section className="card detail-card">
               <h2>{t("About the role")}</h2>
               {preferences.easyRead && <p>{t('Check what the job involves. Then check the work location and available support.')}</p>}
+              {job.content_language && <p className="job-content-note">{t('Listing language: {{language}}', { language: new Intl.DisplayNames([i18n.resolvedLanguage], { type: 'language' }).of(content.sourceLanguage) })}</p>}
               {content.status === 'unavailable' && <p className="job-content-note">{t('Original listing text. A translation is not available.')}</p>}
               <p className="job-description" lang={content.sourceLanguage} dir="auto">{content.fields.description}</p>
               {content.fields.responsibilities && content.fields.responsibilities !== content.fields.description && <>

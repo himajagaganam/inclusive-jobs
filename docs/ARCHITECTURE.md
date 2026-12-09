@@ -38,3 +38,7 @@ The dashboard router authenticates the cookie, checks roles and trusted origins,
 ## Stage 6
 
 Recruitment routes authorize users before delegating to services. Applicant- and owner-scoped SQL protects application, interview, and accommodation reads. Mutations use transactions to keep lifecycle state, history, notifications, audits and vacancies consistent. The NGO assistance service checks the current verified organization and consent before any limited access or job suggestion.
+
+## Stage 7 accessibility and localization
+
+The shared layout mounts the assistant on public and authenticated routes. The locale registry controls interface options and persisted language. The assistant parses bounded text into fixed intents and delegates searches and reads to existing routes and APIs. Speech adapters are optional browser capabilities. Backend authorization continues to control recruitment and accommodation access.

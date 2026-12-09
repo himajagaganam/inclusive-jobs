@@ -1,7 +1,8 @@
 import { Mic, Volume2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { matchingVoice, recognitionConstructor, speechLocales } from '../../services/voice.js';
+import { useSpeechOutput } from '../../hooks/useSpeech.js';
+import { recognitionConstructor, speechLocales } from '../../services/voice.js';
 
 const recognitionErrors = {
   'not-allowed': 'Microphone permission was denied. You can type your search.',
@@ -63,40 +64,14 @@ export function VoiceSearch({ onTranscript }) {
 
 export function ReadJobAloud({ text, language }) {
   const { t } = useTranslation();
-  const [available, setAvailable] = useState(() => Boolean(matchingVoice(language)));
-  const [playing, setPlaying] = useState(false);
-  const [message, setMessage] = useState('');
-  const synthesis = globalThis.speechSynthesis;
-
-  useEffect(() => {
-    const refresh = () => setAvailable(Boolean(matchingVoice(language)));
-    refresh();
-    synthesis?.addEventListener('voiceschanged', refresh);
-    return () => {
-      synthesis?.removeEventListener('voiceschanged', refresh);
-      synthesis?.cancel();
-    };
-  }, [language, synthesis, text]);
-
-  function play() {
-    const voice = matchingVoice(language);
-    if (!voice) return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
-    utterance.onend = () => setPlaying(false);
-    utterance.onerror = () => { setPlaying(false); setMessage('Audio playback was interrupted. The written description is available.'); };
-    setMessage('');
-    setPlaying(true);
-    synthesis.speak(utterance);
-  }
-
-  return <div className="voice-controls">
-    {available ? <button type="button" className="button button-outline" onClick={() => {
-      if (playing) { synthesis.cancel(); setPlaying(false); } else play();
-    }}>
-      <Volume2 size={17} aria-hidden="true" />{t(playing ? 'Stop reading' : 'Read description aloud')}
-    </button> : <p>{t('Read-aloud is unavailable for this language on this device. The written description is available.')}</p>}
-    {message && <p role="status">{t(message)}</p>}
-  </div>;
+  const speech = useSpeechOutput(language, 1);
+  return (
+    <div className="voice-controls">
+      {speech.available && speech.voice ? <button type="button" className="button button-outline"
+        onClick={() => speech.speaking ? speech.stop() : speech.play(text)}>
+        <Volume2 size={17} aria-hidden="true" />{t(speech.speaking ? 'Stop reading' : 'Read description aloud')}
+      </button> : <p>{t('Read-aloud is unavailable for this language on this device. The written description is available.')}</p>}
+      {speech.error && <p role="status">{t('Audio playback was interrupted. The written description is available.')}</p>}
+    </div>
+  );
 }

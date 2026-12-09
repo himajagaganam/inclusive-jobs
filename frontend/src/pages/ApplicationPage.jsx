@@ -1,6 +1,8 @@
+import { useState } from 'react';
+import VoiceInput from '../components/assistant/VoiceInput.jsx';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { CandidateSnapshot, ConfirmCheck, SubmitButton, TextArea } from '../components/dashboard/RecruitmentControls.jsx';
+import { CandidateSnapshot, ConfirmCheck, SubmitButton } from '../components/dashboard/RecruitmentControls.jsx';
 import { FormMessage } from '../components/dashboard/DashboardControls.jsx';
 import Status from '../components/ui/Status.jsx';
 import usePageTitle from '../hooks/usePageTitle.js';
@@ -14,6 +16,7 @@ export default function ApplicationPage() {
   const navigate = useNavigate();
   const state = useDashboardData(`/jobs/${encodeURIComponent(id)}/application-preview`);
   const action = useDashboardAction();
+  const [introduction, setIntroduction] = useState('');
   usePageTitle(t('Apply for job'));
   const suggestion = params.get('suggestion');
   function submit(event) {
@@ -43,7 +46,12 @@ export default function ApplicationPage() {
         <p>{t('A résumé, disability certificate, formal education and prior employment are optional. File attachments are unavailable.')}</p>
         <Link className="card-link" to="/seeker/dashboard?view=profile">{t('Edit your profile')}</Link>
         <form onSubmit={submit} className="stage5-form" aria-busy={action.busy}>
-          <TextArea name="introduction" label="Introduction (optional)" max={2000} />
+          <label className="field">{t('Introduction (optional)')}
+            <textarea name="introduction" maxLength={2000} value={introduction}
+              onChange={event => setIntroduction(event.target.value)} />
+          </label>
+          <VoiceInput microphoneLabel="Dictate introduction"
+            onTranscript={transcript => setIntroduction(current => [current, transcript].filter(Boolean).join(' ').slice(0, 2000))} />
           {suggestion && <p>{t('This application includes the NGO suggestion you chose.')}</p>}
           <ConfirmCheck label="I reviewed the information above and agree to share it." />
           <FormMessage action={action} />

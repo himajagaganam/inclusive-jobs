@@ -6,6 +6,7 @@ import JobCard from '../components/jobs/JobCard.jsx';
 import Status from '../components/ui/Status.jsx';
 import { useJobs } from '../hooks/useJobs.js';
 import usePageTitle from '../hooks/usePageTitle.js';
+import { citySearch } from '../services/assistantCommands.js';
 import { confirmedFeatures, facilityName, employmentType, workMode } from '../utils/jobs.js';
 import { availabilityLabels, categories, educationLevels } from '../../../shared/marketplace.mjs';
 
@@ -27,7 +28,7 @@ function FilterSelect({ label, value, onChange, options, optionLabel = value => 
 }
 
 export default function JobsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   usePageTitle(t('Find jobs'));
   const [params, setParams] = useSearchParams();
   const { data, loading, error, retry } = useJobs();
@@ -42,6 +43,7 @@ export default function JobsPage() {
   const education = params.get('education') ?? '';
   const experience = params.get('experience') ?? '';
   const availability = params.get('availability') ?? '';
+  const training = params.get('training') ?? '';
   const modes = unique(jobs.map(job => job.work_mode));
   const types = unique(jobs.map(job => job.employment_type));
   const features = unique(jobs.flatMap(job => confirmedFeatures(job).map(item => item.name)));
@@ -57,8 +59,9 @@ export default function JobsPage() {
     const categoryLabel = categories[job.category];
     const searches = [job.title, job.organization.name, categoryLabel, t(categoryLabel), job.custom_category, ...(job.required_skills ?? [])].join(' ').toLowerCase();
     return normalize(keyword).split(/\s+/).every(word => searches.includes(word))
-      && (job.location + (job.location === 'Remote' ? ' ' + t('Remote') : '')).toLowerCase().includes(normalize(location))
+      && (job.location + (job.location === 'Remote' ? ' ' + t('Remote') : '')).toLowerCase().includes(normalize(citySearch(location)))
       && (!mode || job.work_mode === mode)
+      && (!training || job.training_available === (training === 'yes'))
       && (!type || job.employment_type === type)
       && (!category || job.category === category)
       && (!education || job.education_level === education)
@@ -88,6 +91,7 @@ export default function JobsPage() {
           <FilterSelect label={t("Education")} value={education} onChange={value => update('education', value)} options={Object.keys(educationLevels)} optionLabel={key => t(educationLevels[key])} />
           <FilterSelect label={t("Experience")} value={experience} onChange={value => update('experience', value)}
             options={unique(jobs.map(job => String(job.min_years_experience)))} optionLabel={value => value === '0' ? t('No prior experience required') : t('Minimum years: {{value}}', { value })} />
+          <FilterSelect label={t("Training provided")} value={training} onChange={value => update('training', value)} options={['yes', 'no']} optionLabel={value => t(value === 'yes' ? 'Yes' : 'No')} />
           <FilterSelect label={t("Availability")} value={availability} onChange={value => update('availability', value)} options={Object.keys(availabilityLabels)} optionLabel={key => t(availabilityLabels[key])} />
           {!!features.length && <FilterSelect label={t("Accessibility feature")} value={feature} onChange={value => update('feature', value)} options={features} optionLabel={value => facilityName(value, t)} />}
           <button className="button button-outline" type="button" onClick={() => setParams({}, { replace: true })}>
@@ -96,7 +100,7 @@ export default function JobsPage() {
         <section className="results" aria-labelledby="results-heading">
           <div className="results-bar">
             <div><h2 id="results-heading"><Search size={21} aria-hidden="true" /> {t("Job results")}</h2>
-              {data && <p className="muted" role="status">{t(results.length === 1 ? "{{count}} job found" : "{{count}} jobs found", { count: results.length })}</p>}</div>
+              {data && <p className="muted" role="status">{t(results.length === 1 ? "{{count}} job found" : "{{count}} jobs found", { count: new Intl.NumberFormat(i18n.resolvedLanguage).format(results.length) })}</p>}</div>
             {data && <div className="sort-label"><label htmlFor="jobs-sort">{t("Sort by")}</label>
               <select id="jobs-sort" value={sort} onChange={event => update('sort', event.target.value === 'newest' ? '' : event.target.value)}>
                 <option value="newest">{t("Newest first")}</option><option value="title">{t("Title A–Z")}</option>

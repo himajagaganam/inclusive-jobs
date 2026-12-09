@@ -85,3 +85,7 @@ Run `npm run recruitment:test` to verify ownership, accommodation sharing, conse
 - [Recruitment guide](docs/RECRUITMENT_GUIDE.md)
 - [Accommodation requests](docs/ACCOMMODATIONS.md)
 - [NGO assistance](docs/NGO_ASSISTANCE.md)
+
+## Stage 7 accessibility and localization
+
+The Stage 7 interface supports English (India), Telugu and Hindi. Use Accessibility settings to combine themes, text sizing up to 200%, spacing and reduced motion. Open Job assistant for typed commands, guided search or optional browser speech. See [accessibility](docs/ACCESSIBILITY.md), [localization](docs/LOCALIZATION.md) and the [assistant guide](docs/VOICE_ASSISTANT.md).

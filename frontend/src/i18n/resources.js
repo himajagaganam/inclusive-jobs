@@ -4,7 +4,9 @@ import { marketplaceRows } from './marketplace.js';
 import { dashboardRows } from './dashboard.js';
 import { recruitmentRows } from './recruitment.js';
 
-const rows = [interfaceRows, contentRows, marketplaceRows, dashboardRows, recruitmentRows].flatMap(text =>
+import { assistantRows } from './assistant.js';
+
+const rows = [interfaceRows, contentRows, marketplaceRows, dashboardRows, recruitmentRows, assistantRows].flatMap(text =>
   text.trim().split('\n').map(row => row.split('|')));
 
 export const resources = Object.fromEntries(['en', 'te', 'hi'].map((code, index) => [

@@ -42,3 +42,7 @@ The Vite proxy applies during development. Production routing will be configured
 ## Stage 6
 
 The job details route opens a seeker-only application preview. The API assembles and versions the permitted profile fields, then stores the candidate-confirmed snapshot. The recruitment dashboard loads its own lists and details. The backend decides allowed transitions and uses a transaction for each decision. The NGO service grants limited access through a separate consent record.
+
+## Stage 7 accessibility and localization
+
+Start at AssistantLauncher.jsx for the shared dialog, then follow AssistantPanel.jsx to assistantCommands.js for intent matching and destination selection. useSpeech.js handles recognition and synthesis. GuidedSearch.jsx uses existing discovery filters. accessibilityPreferences.js validates saved settings and upgrades legacy combined spacing.

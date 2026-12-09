@@ -23,3 +23,7 @@ Settings are stored on the device in validated, non-sensitive keys. The toolbar 
 ## Stage 6 recruitment
 
 Application previews, status history, offers, interview details, accommodations and consent use labeled native controls, visible confirmation, text statuses, and in-app notifications. Interview dates and instructions are written out. Preferences and English, Telugu and Hindi resources remain active in all dashboards. Physical assistive technology evaluation is still needed.
+
+## Stage 7 accessibility and localization
+
+The toolbar exposes independent letter, word and line spacing and text sizes from 100% to 200%. Preferences combine and persist locally. The Accessibility help page explains keyboard navigation, typed alternatives, dictation, accommodations and reporting an accessibility barrier. See [the testing record](ACCESSIBILITY_TESTING.md) for observed coverage and remaining manual checks.

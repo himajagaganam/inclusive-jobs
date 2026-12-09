@@ -1,7 +1,8 @@
 import { Accessibility, Globe2, X } from 'lucide-react';
 import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { themes, useAccessibility } from '../../context/AccessibilityContext.jsx';
+import { useAccessibility } from '../../context/AccessibilityContext.jsx';
+import { textSizes, themes } from '../../context/accessibilityPreferences.js';
 import { languages, selectLanguage } from '../../i18n/index.js';
 
 function PreferenceSelect({ label, value, onChange, choices }) {
@@ -42,9 +43,10 @@ export default function AccessibilityTools() {
         </div>
         <div className="access-options">
           <PreferenceSelect label={t('Theme')} choices={translateChoices(themes)} value={preferences.theme} onChange={value => setPreference('theme', value)} />
-          <PreferenceSelect label={t('Text size')} choices={{ 100: '100%', 112: '112%', 125: '125%', 150: '150%' }} value={preferences.textSize} onChange={value => setPreference('textSize', Number(value))} />
+          <PreferenceSelect label={t('Text size')} choices={Object.fromEntries(textSizes.map(size => [size, new Intl.NumberFormat(i18n.language, { style: 'percent' }).format(size / 100)]))} value={preferences.textSize} onChange={value => setPreference('textSize', Number(value))} />
           <PreferenceSelect label={t('Line height')} choices={spacing} value={preferences.lineHeight} onChange={value => setPreference('lineHeight', value)} />
-          <PreferenceSelect label={t('Letter and word spacing')} choices={spacing} value={preferences.spacing} onChange={value => setPreference('spacing', value)} />
+          <PreferenceSelect label={t('Letter spacing')} choices={spacing} value={preferences.letterSpacing} onChange={value => setPreference('letterSpacing', value)} />
+          <PreferenceSelect label={t('Word spacing')} choices={spacing} value={preferences.wordSpacing} onChange={value => setPreference('wordSpacing', value)} />
           <PreferenceSelect label={t('Reading font')} choices={translateChoices({ system: 'System font', serif: 'Serif', mono: 'Monospace' })} value={preferences.font} onChange={value => setPreference('font', value)} />
           {Object.entries({ links: 'Highlight links', reducedMotion: 'Reduce motion', easyRead: 'Easy-read summaries' }).map(([key, label]) =>
             <label className="check-field" key={key}><input type="checkbox" checked={preferences[key]} onChange={event => setPreference(key, event.target.checked)} />{t(label)}</label>)}

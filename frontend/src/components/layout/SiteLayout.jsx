@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { LogOut, Menu, X } from 'lucide-react';
 import { dashboardPath } from '../AuthRoute.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import AssistantLauncher from '../assistant/AssistantLauncher.jsx';
 import AccessibilityTools from './AccessibilityTools.jsx';
 import Status from '../ui/Status.jsx';
 
@@ -67,6 +68,7 @@ function Header() {
       <div className="container header-inner">
         <Brand />
         <AccessibilityTools />
+        <AssistantLauncher />
         <button ref={menuButton} className="menu-button button button-outline" type="button" aria-expanded={menuOpen}
           aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}>
           {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
@@ -103,7 +105,7 @@ function Footer() {
         </nav>
         <nav aria-label={t("Project information")}>
           <strong>{t("Project information")}</strong>
-          <Link to="/about">{t("About InclusiveJobs")}</Link><Link to="/contact">{t("Support guidance")}</Link><Link to="/privacy">{t("Privacy")}</Link>
+          <Link to="/about">{t("About InclusiveJobs")}</Link><Link to="/contact">{t("Support guidance")}</Link><Link to="/accessibility">{t("Accessibility help")}</Link><Link to="/privacy">{t("Privacy")}</Link>
         </nav>
       </div>
       <div className="container footer-note">{t("InclusiveJobs · Talent Beyond Barriers")}</div>

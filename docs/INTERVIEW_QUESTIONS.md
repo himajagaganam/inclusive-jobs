@@ -73,3 +73,7 @@
 **How does consent revocation work?** Every new NGO profile access or suggestion checks the current consent and verified owner. Revocation blocks later requests without deleting the audit history.
 
 **Why use structured notification types?** The database stores what happened and the relevant reference. The UI renders a translated message in the reader's chosen language.
+
+## Stage 7 accessibility and localization
+
+How do you distinguish interface language from speech support? The locale registry defines interface languages. The browser separately reports recognition, synthesis and installed voices. How does the assistant protect sensitive actions? A fixed intent list opens approved routes and authorized reads. Existing forms require confirmation before writes.

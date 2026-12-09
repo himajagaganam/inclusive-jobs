@@ -1,11 +1,11 @@
-# Voice assistance
+# Job assistant
 
-The homepage exposes optional voice search when the browser implements SpeechRecognition or webkitSpeechRecognition. A person starts or stops listening with a button. A recognized transcript appears in the editable search field and must be submitted separately. English, Telugu and Hindi map to their Indian locale codes. Recognition errors have written feedback. Typing stays available at all times.
+Open **Job assistant** in the header. Type a command or start the microphone explicitly and review the editable transcript before running it. The assistant displays text responses and can read them aloud when a matching voice is available. Use the speaking-rate control, Repeat response or Stop reading to control playback.
 
-Job details offer read-aloud when the browser reports a voice matching the job's source language. The controls start and stop synthesis, and the written description remains available. The browser and operating system determine recognition, microphone permissions, speech services and installed voices. Browser-managed recognition may send speech to the browser vendor. InclusiveJobs does not save audio or transcripts in browser storage or its database.
+English (India), Telugu (India) and Hindi (India) are supported by the command engine. The capability panel separately shows the interface language, recognition API, synthesis API, matching voice and whether a transcript was received in the session. An available API does not establish working microphone access or language support.
 
-Future voice navigation, guided registration, application status and guided applications can build on these adapters. Account changes and applications must require explicit confirmation. Audio cannot be the only way to complete a task.
+Browser speech recognition may contact the browser provider and require network access. InclusiveJobs does not record or store audio. An optional introduction can be dictated and edited before application submission. The application saves a submitted introduction through the existing authorized workflow.
 
-## Verification boundary
+The rule-based assistant opens existing routes, applies job search filters and reads the signed-in job seeker's latest application status. The server checks account access. The assistant cannot submit or withdraw an application, publish a job, share accommodation details or accept an offer. Those actions require confirmation on their existing screens.
 
-Headless Edge detected a speech recognition API and reported no installed speech voices. The transcript, start and stop interactions and written fallback were tested using simulated browser APIs. Physical microphone recognition and audible speech playback remain unverified.
+For physical verification, test each locale on the target browser and device with microphone permission allowed and denied. Compare the transcript to the spoken phrase, correct it, run the command, and check that a matching installed voice reads the response at the chosen rate. Repeat with speech APIs unavailable and verify the typed path.

@@ -1,13 +1,17 @@
 # Localization
 
-The React application uses i18next and react-i18next. Static interface text lives in three modules under `frontend/src/i18n/`. Each row binds an English key to Telugu and Hindi translations. These are the first three selectable interface languages. The browser stores a language code and sets the document language and direction on every change.
+The interface supports English (`en-IN`), Telugu (`te-IN`) and Hindi (`hi-IN`). The locale registry controls the toolbar, assistant, persisted preference and document language. Legacy `en`, `te` and `hi` preferences still load. Browser-native prompts follow browser or operating system settings.
 
-Translation covers the public routes, account and dashboard controls, filters, known platform messages, and accessibility and speech controls. Browser-native validation and permission prompts follow the browser or operating system language. A missing interface translation explicitly identifies the fallback as English. Complete user testing and native-speaker review remain pending.
+The public routes, authentication, accessibility settings and job-seeker, employer, NGO and administrator dashboards use the shared i18next dictionaries. They include job discovery, posting, application tracking, recruitment, interviews, notifications, accommodations and NGO consent. Automated checks compare resource keys, nonempty translations and interpolation parameters. Native-speaker review remains pending. Unmapped labels use a visible English fallback.
 
-Dynamic employer content and skills remain in their source language. The job details view identifies the original text and marks its language for assistive technology. The service interface in `frontend/src/services/jobTranslation.js` returns the source and target language with an explicit availability state. A future opt-in translation adapter can supply a translated version without changing the original or requiring a paid service.
+| Locale | Interface resources | Typed commands | Browser recognition | Spoken responses |
+| --- | --- | --- | --- | --- |
+| English (India), `en-IN` | Shared dictionaries | English dictionary and search patterns | Requests `en-IN` | Requires an English voice |
+| Telugu (India), `te-IN` | Shared dictionaries | Telugu dictionary and search patterns | Requests `te-IN` | Requires a Telugu voice |
+| Hindi (India), `hi-IN` | Shared dictionaries | Hindi dictionary and search patterns | Requests `hi-IN` | Requires a Hindi voice |
 
-Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Urdu and Odia are planned. The language registry and document direction support future right-to-left work. Urdu is not selectable until translation and layout review are complete. Search understands localized category labels and preserves original employer job and skill text.
+Recognition also requires browser-provider support and explicit microphone permission. Voice lookup prefers the exact locale, then a voice in the same language. Browser availability depends on the installed voices and recognition provider.
 
-## Verified in Edge
+Employer titles, descriptions and skills remain in their source language. The details page identifies the listing language where available. The translation service exposes an availability state for a future adapter. No translation engine is configured.
 
-The automated browser run switched and retained English, Telugu and Hindi, visited the public, authentication and dashboard routes, and checked visible fallback labeling. The current source listing language remained unchanged. Native-speaker and screen-reader review are still needed.
+To add a language later, extend the locale registry, supply interface resources and command mappings, and test formatting, direction, speech fallback and all affected workflows before exposing the language.

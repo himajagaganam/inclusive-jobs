@@ -76,3 +76,11 @@ Added the PostgreSQL pool, database health route, public jobs routes, a guarded 
 - Final successful automated runs reported 29 tests passed, zero failed and zero skipped across backend, frontend, database, authentication, marketplace and recruitment suites. A transient Neon DNS failure passed on retry. The production build passed with route-level code splitting.
 - Edge verified keyboard confirmation, withdrawal dialog focus return, mobile reflow, high contrast and increased text, and English, Telugu and Hindi candidate recruitment screens. Four targeted axe scans found zero violations. Screenshots are in `docs/screenshots/stage-6/`.
 - Résumé attachments, external notification channels, external calendars and advanced voice remain unimplemented. Screen-reader and native-speaker reviews remain outstanding.
+
+## 2026-12-09 — Stage 7 accessibility and three-language scope
+
+- Limited the interface and assistant to English (India), Telugu and Hindi. Preserved legacy saved language preferences and employer-written listing text.
+- Added independent letter and word spacing, text scaling through 200%, mobile reflow changes, accessibility guidance, a typed and optional speech assistant, guided job discovery and optional introduction dictation.
+- Kept assistant commands on approved routes and existing authorized reads. Sensitive writes still require explicit form confirmation. No schema migration or speech-provider dependency was added.
+- Automated checks reported 33 passed, 0 failed and 0 skipped. The initial authentication DNS failure passed on retry. The production build succeeded with a chunk-size warning.
+- See [the accessibility testing record](ACCESSIBILITY_TESTING.md) for browser results and pending manual verification.
