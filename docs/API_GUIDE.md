@@ -89,3 +89,7 @@ These authenticated GET endpoints use the session account and return no-store re
 | /api/admin/analytics | Administrator | Platform aggregates with demo separation and small-group suppression. |
 
 Missing sessions receive 401, wrong roles receive 403, invalid IDs or paging receive 400, and a job outside the eligible or owned scope receives 404. The profile update accepts optional experience_years, preferred_work_mode and matching_facilities.
+
+## Stage 9 WhatsApp assistance
+
+GET /api/whatsapp/preview starts a simulation. POST /api/whatsapp/preview accepts a bounded text message and the previous preview cursor, and returns localized lines and eligible public links. It cannot send external messages. GET /api/webhooks/whatsapp verifies a Meta challenge. POST verifies raw bytes against the signature and processes supported inbound events. Disabled webhook routes return 404, incomplete configuration returns 503, bad verification tokens return 403 and invalid signatures return 401.

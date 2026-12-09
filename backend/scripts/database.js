@@ -18,6 +18,7 @@ const fixtures = [
   ...['clear-dawn', 'mango-leaf', 'open-stage', 'everyday-shelf', 'copper-thread', 'handmade-circle', 'learning-lane', 'route-and-river', 'daylight-care', 'wordbridge']
     .map(slug => [`${slug}@example.invalid`, 'employer']),
 ];
+const messagingTables = ['whatsapp_sessions', 'whatsapp_deliveries'];
 const recruitmentTables = ['application_interviews', 'assistance_consents', 'assistance_suggestions', 'recruitment_reports'];
 
 class CommandError extends Error {}
@@ -29,6 +30,7 @@ const migrationFiles = [
   ['004', '../../database/migrations/004_dynamic_marketplace.sql'],
   ['005', '../../database/migrations/005_saved_job_title_snapshot.sql'],
   ['006', '../../database/migrations/006_recruitment.sql'],
+  ['007', '../../database/migrations/007_whatsapp_messaging.sql'],
 ];
 
 async function verifyTarget(client, expectedDatabase) {
@@ -58,8 +60,9 @@ async function verifyTarget(client, expectedDatabase) {
   const tracked = names.includes('schema_migrations');
   const expected = new Set(tableNames);
   if (tracked && rows.some(row => row.schema === 'inclusive_jobs' && row.name === 'schema_migrations' && row.kind === 'r')) {
-    const { rows: versions } = await client.query("SELECT version FROM inclusive_jobs.schema_migrations WHERE version = '006'");
-    if (versions.length) recruitmentTables.forEach(name => expected.add(name));
+    const { rows: versions } = await client.query("SELECT version FROM inclusive_jobs.schema_migrations WHERE version IN ('006','007')");
+    if (versions.some(row => row.version==='006')) recruitmentTables.forEach(name => expected.add(name));
+    if (versions.some(row => row.version==='007')) messagingTables.forEach(name => expected.add(name));
   }
   if (rows.some(row => row.schema !== 'inclusive_jobs' || row.kind !== 'r' || !expected.has(row.name))
       || (target.schema_exists && (!tracked || names.length !== expected.size))) {

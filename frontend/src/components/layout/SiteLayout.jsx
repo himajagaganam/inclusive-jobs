@@ -105,7 +105,7 @@ function Footer() {
         </nav>
         <nav aria-label={t("Project information")}>
           <strong>{t("Project information")}</strong>
-          <Link to="/about">{t("About InclusiveJobs")}</Link><Link to="/contact">{t("Support guidance")}</Link><Link to="/accessibility">{t("Accessibility help")}</Link><Link to="/privacy">{t("Privacy")}</Link>
+          <Link to="/about">{t("About InclusiveJobs")}</Link><Link to="/contact">{t("Support guidance")}</Link><Link to="/accessibility">{t("Accessibility help")}</Link><Link to="/privacy">{t("Privacy")}</Link><Link to="/whatsapp">{t("WhatsApp preview")}</Link>
         </nav>
       </div>
       <div className="container footer-note">{t("InclusiveJobs · Talent Beyond Barriers")}</div>

@@ -93,3 +93,7 @@ The Stage 7 interface supports English (India), Telugu and Hindi. Use Accessibil
 ## Stage 8 recommendations and analytics
 
 Candidates can open Recommended for you or ask the assistant to show recommendations. Each role has an Analytics view. Run npm.cmd run matching:test for the isolated PostgreSQL verification. See [the recommendation guide](docs/RECOMMENDATION_ENGINE.md) and [analytics definitions](docs/ANALYTICS_GUIDE.md).
+
+## Stage 9 WhatsApp assistance
+
+Open WhatsApp preview in the footer to search real jobs in English, Telugu or Hindi. No messaging credentials are required. Run npm.cmd run whatsapp:test for isolated mock-transport coverage. The [WhatsApp guide](docs/WHATSAPP.md) covers optional live setup.

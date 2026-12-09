@@ -91,3 +91,7 @@ Applicants and jobs continue to have a unique pair on applications. Consent is u
 ## Stage 8 recommendations and analytics
 
 Stage 8 uses the existing PostgreSQL schema and indexes. Optional structured matching preferences are kept in seeker_profiles.private_details. Ranking reads public job and skill records. Analytics aggregate existing job, application, interview, consent, suggestion and audit records. No score or per-candidate analytics snapshot is persisted.
+
+## Stage 9 WhatsApp assistance
+
+Migration 007 adds whatsapp_sessions and whatsapp_deliveries, both with indexed expiry timestamps. Keys are keyed hashes. The preview does not write to these tables. Existing recruitment records and candidate identity remain separate from messaging.

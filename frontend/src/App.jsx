@@ -14,6 +14,7 @@ const InformationPage = lazy(() => import('./pages/InformationPage.jsx'));
 const JobDetailsPage = lazy(() => import('./pages/JobDetailsPage.jsx'));
 const ApplicationPage = lazy(() => import('./pages/ApplicationPage.jsx'));
 const AccessibilityPage = lazy(() => import('./pages/AccessibilityPage.jsx'));
+const WhatsAppPage = lazy(() => import('./pages/WhatsAppPage.jsx'));
 const roles = ['seeker', 'employer', 'ngo', 'admin'];
 
 function MissingPage({ unauthorized = false }) {
@@ -43,6 +44,7 @@ export default function App() {
       <Routes>
         <Route element={<SiteLayout />}>
           <Route index element={<LandingPage />} />
+          <Route path="/whatsapp" element={<WhatsAppPage />} />
           <Route path="/accessibility" element={<AccessibilityPage />} />
           <Route path="/jobs" element={<JobsPage />} />
           <Route path="/jobs/:id" element={<JobDetailsPage />} />

@@ -9,7 +9,7 @@ import { createDashboardService } from '../../src/services/dashboard.js';
 import { createRecruitmentService } from '../../src/services/recruitment.js';
 import { findPublishedJob, listPublishedJobs } from '../../src/services/jobs.js';
 
-export async function recruitmentFixture(port = 0, origin = 'http://127.0.0.1:5173') {
+export async function recruitmentFixture(port = 0, origin = 'http://127.0.0.1:5173', messaging = {}) {
   process.env.NODE_ENV = 'development';
   process.env.JWT_SECRET = randomBytes(48).toString('base64');
   process.env.AUTH_TRUSTED_ORIGINS = origin;
@@ -40,7 +40,7 @@ export async function recruitmentFixture(port = 0, origin = 'http://127.0.0.1:51
       await run(`CREATE SCHEMA ${schema}`);
       for (const file of [
         'schema.sql','migrations/002_user_full_name.sql','migrations/003_universal_marketplace.sql',
-        'migrations/004_dynamic_marketplace.sql','migrations/005_saved_job_title_snapshot.sql','migrations/006_recruitment.sql',
+        'migrations/004_dynamic_marketplace.sql','migrations/005_saved_job_title_snapshot.sql','migrations/006_recruitment.sql','migrations/007_whatsapp_messaging.sql',
       ]) {
         const sql = await readFile(new URL(`../../../database/${file}`, import.meta.url),'utf8');
         await scoped(run)(sql);
@@ -52,7 +52,7 @@ export async function recruitmentFixture(port = 0, origin = 'http://127.0.0.1:51
     created = true;
     server = createApp(createAuthService(db), createDashboardService(db), {
       listPublishedJobs:()=>listPublishedJobs(db.query),findPublishedJob:id=>findPublishedJob(id,db.query),
-    },createRecruitmentService(db)).listen(port,'127.0.0.1');
+    },createRecruitmentService(db),{...messaging,db}).listen(port,'127.0.0.1');
     await once(server,'listening');
     return { db, cleanup, password, email, base:`http://127.0.0.1:${server.address().port}/api` };
   } catch(error) {

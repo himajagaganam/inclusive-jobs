@@ -92,3 +92,12 @@ Added the PostgreSQL pool, database health route, public jobs routes, a guarded 
 - Separate Edge sessions verified recommendation explanations, profile changes, saving, assistant commands and four role analytics dashboards. Five targeted axe scans reported zero violations. A high-contrast administrator view at 390 pixels and 150% application text reflowed without horizontal scrolling. Screenshots are in docs/screenshots/stage-8.
 - The final automated tally was 38 passed, zero failed and zero skipped. The database suite passed after a transient Neon DNS retry. The production build completed and Vite warned about its 533.77 kB initial chunk. Stage 10 can evaluate deferring locale bundles and splitting shared frontend libraries.
 - No migration or new dependency was required. Employer preferred-skill tags are not stored separately. Current analytics measure live states and recorded timestamps. Full native-speaker and screen-reader review remain pending.
+
+## Stage 9 WhatsApp assistance
+
+- The credential-free preview and optional Cloud adapter share the existing deterministic intent parser and query eligible PostgreSQL jobs. Three-language menus, paginated discovery, job details and secure website handoffs are available. Application status, submission and NGO consent remain on the authenticated website.
+- Added migration 007 for expiring, hashed Cloud delivery and conversation state. It was exercised in isolated Neon schemas. The development database was left unchanged. The preview does not depend on migration 007.
+- The mock webhook suite verified the verification challenge, raw-body signatures, duplicate delivery suppression, rate limits, unsupported input, expiry and transport failure behavior. It also checked that the preview cannot trigger the transport. A transient Neon DNS failure passed on retry.
+- Automated suites passed 45 tests with zero failures and zero skips. The production build passed with a Vite initial-chunk size warning.
+- The local Cloud integration and click-to-chat support remain unconfigured. Live Meta delivery and screen-reader testing remain pending. See [WhatsApp assistance](WHATSAPP.md) for configuration and retention details.
+- Edge verified English, Telugu and Hindi searches, job details, keyboard submission from the preview, loading and error recovery, and the authenticated application and provider recruitment handoff. Axe reported zero violations in the two audited preview states. The 320-pixel high-contrast view with 200% text reflowed without horizontal scrolling.

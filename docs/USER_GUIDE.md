@@ -15,3 +15,7 @@ Use **NGO assistance** to request help, grant or revoke consent, and review sugg
 ## Stage 7 accessibility and localization
 
 Use the language picker to switch between English, Telugu and Hindi. Use Job assistant to run a typed command, review a microphone transcript or step through a guided job search. You can dictate the optional application introduction and edit it before confirming. See [command examples](VOICE_COMMANDS.md).
+
+## Stage 9 WhatsApp assistance
+
+Open WhatsApp preview, choose a language and look for a job using the menu or a typed command. Select a result number for details. Use the website links to sign in, apply, check your application status or get NGO assistance. The preview is a simulation with real job results.

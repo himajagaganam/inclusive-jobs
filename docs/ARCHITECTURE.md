@@ -46,3 +46,7 @@ The shared layout mounts the assistant on public and authenticated routes. The l
 ## Stage 8 recommendations and analytics
 
 matching.js calculates deterministic scores. recommendations.js supplies eligible published jobs from jobs.js and uses the signed-in profile. analytics.js aggregates PostgreSQL rows behind role-scoped routes. The candidate dashboard and assistant share factor labels for the three supported locales.
+
+## Stage 9 WhatsApp assistance
+
+The website assistant and messaging preview reuse shared intent recognition. The conversation service emits text and fixed-route links using the eligible-job queries. The Cloud route verifies original bytes before JSON parsing, processes state under a transaction, and delegates outbound delivery to a separate transport interface.

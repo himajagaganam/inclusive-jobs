@@ -15,3 +15,7 @@ Recognition also requires browser-provider support and explicit microphone permi
 Employer titles, descriptions and skills remain in their source language. The details page identifies the listing language where available. The translation service exposes an availability state for a future adapter. No translation engine is configured.
 
 To add a language later, extend the locale registry, supply interface resources and command mappings, and test formatting, direction, speech fallback and all affected workflows before exposing the language.
+
+## Stage 9 WhatsApp assistance
+
+The WhatsApp preview and optional Cloud conversation use the same three-locale registry. Menus, prompts and errors have English, Telugu and Hindi text. The conversation language can be changed independently of the website language. Public listing names remain in the language entered by the listing owner.

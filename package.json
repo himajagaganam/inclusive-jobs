@@ -21,6 +21,7 @@
     "test:frontend": "npm test --workspace frontend",
     "admin:create": "npm run admin:create --workspace backend",
     "marketplace:test": "npm run marketplace:test --workspace backend",
+    "whatsapp:test": "npm run whatsapp:test --workspace backend",
     "matching:test": "npm run matching:test --workspace backend",
     "recruitment:test": "npm run recruitment:test --workspace backend"
   },

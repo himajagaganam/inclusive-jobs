@@ -383,6 +383,16 @@ input::placeholder { color: var(--muted); }
 }
 :root[data-large-text="true"] .stage5-grid { grid-template-columns: minmax(0,1fr); }
 
+.whatsapp-preview { max-width: 66rem; margin-inline: auto; }
+.whatsapp-preview, .whatsapp-preview form, .whatsapp-history { grid-template-columns: minmax(0, 1fr); }
+.whatsapp-preview :is(h1, p, label, a) { overflow-wrap: anywhere; }
+.whatsapp-preview :is(input, a) { min-width: 0; max-width: 100%; }
+.whatsapp-history { display: grid; gap: .75rem; padding: 0; list-style: none; }
+.whatsapp-history > li { min-width: 0; overflow-wrap: anywhere; }
+.whatsapp-history p { margin-block: .35rem; }
+.whatsapp-user { justify-self: end; background: var(--soft); }
+.whatsapp-system { justify-self: start; }
+
 .analytics-bar meter { width: 100%; height: .75em; accent-color: var(--primary); }
 .analytics-bar > span { overflow-wrap: anywhere; min-width: 0; }
 

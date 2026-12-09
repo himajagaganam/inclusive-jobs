@@ -1,6 +1,7 @@
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
+import { createWhatsAppPreview, createWhatsAppWebhook } from './routes/whatsapp.js';
 import { createAuthRouter } from './routes/auth.js';
 import healthRouter from './routes/health.js';
 import createJobsRouter from './routes/jobs.js';
@@ -12,15 +13,17 @@ import { handleError, notFound } from './middleware/errors.js';
 import { createAuthService } from './services/auth.js';
 
 export function createApp(authService = createAuthService(), dashboardService = createDashboardService(), publicJobs,
-  recruitmentService = createRecruitmentService()) {
+  recruitmentService = createRecruitmentService(), messaging = {}) {
   const app = express();
   const proxyHops = Number(process.env.TRUST_PROXY_HOPS ?? 0);
   if (!Number.isSafeInteger(proxyHops) || proxyHops < 0) throw new Error('Invalid TRUST_PROXY_HOPS.');
   app.set('trust proxy', proxyHops);
   app.disable('x-powered-by');
   app.use(helmet());
+  app.use('/api/webhooks/whatsapp', createWhatsAppWebhook(messaging));
   app.use(express.json({ limit: '48kb' }));
   app.use(cookieParser());
+  app.use('/api/whatsapp/preview', createWhatsAppPreview(messaging));
   app.use('/api', healthRouter);
   app.use('/api', createRecruitmentRouter(authService, recruitmentService));
   app.use('/api/jobs', createJobsRouter(publicJobs));
