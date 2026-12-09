@@ -97,11 +97,13 @@ export function validateJob(body) {
 
 export function validateProfile(body) {
   const textFields = ['experience', 'interests', 'employment_preferences', 'work_schedule', 'accessibility_needs'];
-  const listFields = ['skills', 'vocational_skills', 'artistic_talents', 'preferred_categories', 'preferred_locations'];
-  allowedFields(body, ['full_name', 'city', 'contact', 'education_level', ...textFields, ...listFields]);
+  const listFields = ['skills', 'vocational_skills', 'artistic_talents', 'preferred_categories', 'preferred_locations', 'matching_facilities'];
+  allowedFields(body, ['full_name', 'city', 'contact', 'education_level', 'experience_years', 'preferred_work_mode', ...textFields, ...listFields]);
   const details = {
     contact: text(body.contact, 160), education_level: choice(body.education_level ?? 'unspecified', Object.keys(educationLevels)),
   };
+  details.experience_years = optionalInteger(body.experience_years, 80);
+  details.preferred_work_mode = body.preferred_work_mode ? choice(body.preferred_work_mode, ['on_site','hybrid','remote']) : null;
   for (const key of textFields) details[key] = text(body[key], 1200);
   for (const key of listFields) details[key] = list(body[key] ?? []);
   check(details.preferred_categories.every(key => Object.hasOwn(categories, key)), 'Choose a valid option.');

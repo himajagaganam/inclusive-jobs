@@ -29,3 +29,7 @@ i18next and react-i18next resolve interface phrases by language. CSS custom prop
 ## Stage 7 accessibility and localization
 
 Stage 7 uses the existing i18next resources with BCP 47 locales and the browser Intl APIs for locale-sensitive labels and displays. Native dialog and Web Speech APIs provide modal interaction and optional speech. Typed commands use the same parser regardless of speech availability.
+
+## Stage 8 recommendations and analytics
+
+JavaScript applies a weighted comparison to PostgreSQL records. SQL computes counts with scoped joins and aggregates. React renders labeled bars from existing CSS and native HTML. This stage uses no new framework or paid model. Future bundle work can split locale resources and move less-used modules out of the initial entry.

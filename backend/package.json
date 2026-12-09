@@ -13,6 +13,7 @@
     "auth:test": "node --env-file-if-exists=.env --test scripts/auth.integration.js",
     "admin:create": "node --env-file-if-exists=.env scripts/create-admin.js",
     "marketplace:test": "node --env-file-if-exists=.env --test scripts/marketplace.integration.js",
+    "matching:test": "node --env-file-if-exists=.env --test scripts/matching.integration.js",
     "recruitment:test": "node --env-file-if-exists=.env --test scripts/recruitment.integration.js"
   },
   "dependencies": {

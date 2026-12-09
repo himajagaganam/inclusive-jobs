@@ -28,7 +28,7 @@ export function createApp(authService = createAuthService(), dashboardService = 
   const dashboardRouter = createDashboardRouter(authService, dashboardService);
   app.use('/api', (request, response, next) => {
     // Scope private authentication so unknown public paths still return 404.
-    if (/^\/(?:employer|seeker|admin|notifications)(?:\/|$)/.test(request.path)) return dashboardRouter(request, response, next);
+    if (/^\/(?:employer|seeker|ngo|admin|notifications)(?:\/|$)/.test(request.path)) return dashboardRouter(request, response, next);
     return next();
   });
   app.use(notFound);

@@ -77,3 +77,7 @@
 ## Stage 7 accessibility and localization
 
 How do you distinguish interface language from speech support? The locale registry defines interface languages. The browser separately reports recognition, synthesis and installed voices. How does the assistant protect sensitive actions? A fixed intent list opens approved routes and authorized reads. Existing forms require confirmation before writes.
+
+## Stage 8 recommendations and analytics
+
+Why normalize weights? Optional or unknown data provides no evidence. Dividing by the weights of comparable factors keeps results on the same 0–100 scale. How are analytics scoped? Session identity restricts the queried rows before aggregation. NGO reporting also checks active consent and scope.

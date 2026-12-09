@@ -33,6 +33,20 @@ const publishedJobs = `
     AND (j.is_demo OR (j.vacancies > 0 AND j.application_deadline > now()))
 `;
 
+export const eligibleJobs = `${publishedJobs}
+  AND o.verification_status = 'verified' AND owner.account_status = 'active'
+  AND j.vacancies > 0 AND j.application_deadline > now()`;
+
+export async function listEligibleJobs(runQuery = query) {
+  const { rows } = await runQuery(eligibleJobs);
+  return rows;
+}
+
+export async function findEligibleJob(id, runQuery = query) {
+  const { rows: [job] } = await runQuery(`${eligibleJobs} AND j.id = $1`, [id]);
+  return job;
+}
+
 export async function listPublishedJobs(runQuery = query) {
   const result = await runQuery(`${publishedJobs} ORDER BY j.published_at DESC, j.id DESC`);
   return result.rows;

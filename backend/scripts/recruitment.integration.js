@@ -53,6 +53,18 @@ test('recruitment is private, consent-based, and counts accepted offers atomical
     assert.equal(profile.profile.contact,undefined);
     assert.equal(profile.profile.accessibility_needs,undefined);
 
+    await get('/seeker/recommendations',null,401);
+    await get('/seeker/recommendations',owner,403);
+    await get('/admin/analytics',owner,403);
+    await get('/seeker/recommendations?limit=25',applicant,400);
+    await get('/seeker/recommendations?offset=-1',applicant,400);
+    assert.equal((await get('/seeker/recommendations?limit=1',second.cookie)).data.items[0].score,null);
+    assert.equal((await get('/seeker/recommendations',applicant)).data.items[0].job.id,job);
+    assert.equal((await get('/seeker/recommendations/'+job+'/explanation',applicant)).data.score,25);
+    assert.equal((await get('/employer/analytics',outsiderProvider.cookie)).data.applications,0);
+    assert.equal((await get('/employer/analytics',outsiderProvider.cookie)).data.acceptance_rate,null);
+    await get('/employer/analytics?job='+job,outsiderProvider.cookie,404);
+    assert.equal((await get('/admin/analytics',admin)).data.published,1);
     await get('/ngo/assistance/1/profile',helper,404);
     await post('/seeker/assistance',applicant,{organization_id:ngo.data.user.organization.id});
     const consent=(await get('/seeker/assistance',applicant)).data.consents[0].id;
@@ -72,7 +84,11 @@ test('recruitment is private, consent-based, and counts accepted offers atomical
       version:profile.version,confirm:true,introduction:'I help at a community garden.',suggestion_id:suggestion,
     },201);
     await post(`${opening}/applications`,applicant,{version:profile.version,confirm:true},409);
+    assert.deepEqual((await get('/ngo/analytics',helper)).data,{
+      relationships:1,suggestions:1,assistance_events:3,assisted_applications:1,assisted_acceptances:0,
+    });
     await patch(`/seeker/assistance/${consent}`,applicant,{decision:'revoke',confirm:true});
+    assert.equal((await get('/ngo/analytics',helper)).data.assisted_applications,0);
     await get(`/ngo/assistance/${consent}/profile`,helper,404);
     await post(`${opening}/applications`,applicant,{version:profile.version,confirm:true,suggestion_id:suggestion},409);
 
@@ -115,6 +131,12 @@ test('recruitment is private, consent-based, and counts accepted offers atomical
     await post(`${seekerPath}/offer-response`,applicant,{decision:'accept',confirm:true});
     assert.equal((await get(opening,applicant)).data.job.vacancies,1);
     assert.equal((await detail()).application.status,'offer_accepted');
+    const providerAnalytics=(await get('/employer/analytics?job='+job,owner)).data;
+    assert.equal(providerAnalytics.accepted,1);
+    assert.equal(providerAnalytics.vacancies,1);
+    assert.equal(providerAnalytics.acceptance_rate,100);
+    assert.equal((await get('/seeker/analytics',applicant)).data.statuses.offer_accepted,1);
+    assert.equal((await get('/admin/analytics',admin)).data.accepted,1);
     await post(`${seekerPath}/offer-response`,applicant,{decision:'accept',confirm:true},409);
 
     const offered = [];

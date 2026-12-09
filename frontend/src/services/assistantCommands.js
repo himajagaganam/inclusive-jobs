@@ -1,6 +1,10 @@
 import { localeRegistry, resolveLocale } from '../i18n/locales.js';
 
 export const commands = {
+  recommendations: ['show recommended jobs|find jobs matching my skills|show jobs matching my preferences|open my job recommendations',
+    'సిఫార్సు చేసిన ఉద్యోగాలు చూపించండి|నా నైపుణ్యాలకు సరిపోయే ఉద్యోగాలు వెతకండి|నా ప్రాధాన్యాలకు సరిపోయే ఉద్యోగాలు చూపించండి|నా ఉద్యోగ సిఫార్సులు తెరవండి',
+    'सुझाई गई नौकरियाँ दिखाएँ|मेरे कौशल से मेल खाने वाली नौकरियाँ खोजें|मेरी पसंद की नौकरियाँ दिखाएँ|मेरी नौकरी की सिफारिशें खोलें'],
+  explain: ['explain why this job is recommended','ఈ ఉద్యోగాన్ని ఎందుకు సిఫార్సు చేశారో చెప్పండి','बताएँ यह नौकरी क्यों सुझाई गई'],
   home: ['go to homepage|home','ముఖపేజీకి వెళ్ళండి|ముఖపేజీ','मुखपृष्ठ पर जाएँ|मुखपृष्ठ'],
   dashboard: ['open my dashboard|dashboard','నా డాష్‌బోర్డ్ తెరవండి|డాష్‌బోర్డ్','मेरा डैशबोर्ड खोलें|डैशबोर्ड'],
   saved: ['open saved jobs|saved jobs','సేవ్ చేసిన ఉద్యోగాలు తెరవండి|సేవ్ చేసిన ఉద్యోగాలు','सहेजी हुई नौकरियाँ खोलें|सहेजी हुई नौकरियाँ'],
@@ -103,10 +107,13 @@ export function commandPlan(command, { role, path }) {
   if (['dashboard','notifications'].includes(command.intent)) return dashboard ?
     { path:dashboard + (command.intent === 'notifications' ? '?view=notifications' : '') } : { error:'Sign in to use this command.' };
   if (command.intent === 'read') return job ? { job } : { error:'Open a job details page first.' };
-  if (!['apply','status','saved','applications'].includes(command.intent)) return { error:'Command not recognised. Try an example below.' };
+  if (!['apply','status','saved','applications','recommendations','explain'].includes(command.intent)) return { error:'Command not recognised. Try an example below.' };
   if (!dashboard) return { error:'Sign in to use this command.' };
   if (role !== 'seeker') return { error:'This command needs a job seeker account.' };
   if (command.intent === 'apply') return job ? { path:`/jobs/${job}/apply` } : { error:'Open a job details page first.' };
+  if (command.intent === 'recommendations') return { path:dashboard + '?view=recommendations' };
+  if (command.intent === 'explain') return job ? { explanation:'/seeker/recommendations/' + job + '/explanation' }
+    : { error:'Open a job details page first.' };
   if (command.intent === 'status') return { resource:'/seeker/applications' };
   return { path:dashboard + (command.intent === 'saved' ? '?view=saved' : '?view=applications') };
 }

@@ -10,6 +10,7 @@ import { availableCommands, commandPlan, recognizeCommand } from '../../services
 import { dashboardRequest } from '../../services/dashboard.js';
 import { jobsApi } from '../../services/jobs.js';
 import { useSpeechOutput } from '../../hooks/useSpeech.js';
+import { factorLabels } from '../dashboard/RecommendationFactors.jsx';
 import { Field } from '../dashboard/DashboardControls.jsx';
 import GuidedSearch from './GuidedSearch.jsx';
 import VoiceInput from './VoiceInput.jsx';
@@ -82,6 +83,17 @@ export default function AssistantPanel({ close }) {
         const source = job.content_language ?? 'en';
         setReply({text,language:source});
         if (spoken) speech.play(text,source);
+      }
+      if (plan.explanation) {
+        const { score, factors } = await dashboardRequest(plan.explanation);
+        const matched = factors.filter(factor => ['match', 'partial'].includes(factor.state))
+          .map(factor => t(factorLabels[factor.key])).join(', ');
+        if (score === null) respond('This job has no compatibility score yet.');
+        else {
+          const formatted = new Intl.NumberFormat(language, {style:'percent'}).format(score/100);
+          respond(matched ? 'Compatibility: {{score}}. Matching factors: {{factors}}.' : 'Compatibility: {{score}}',
+            {score:formatted, factors:matched});
+        }
       }
       if (plan.resource) {
         const { applications } = await dashboardRequest(plan.resource);

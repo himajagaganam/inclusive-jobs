@@ -74,3 +74,18 @@ Dashboard routes require an active session and enforce role and ownership. Mutat
 | Reports | POST /api/applications/:id/report, GET /api/admin/recruitment-reports, PATCH /api/admin/recruitment-reports/:id |
 
 Application submission uses the returned profile version and explicit confirmation. Accommodation sharing, NGO consent changes and offer responses also require body confirmation. A conflict such as duplicate submission, invalid transition, exhaustion of available vacancies or a stale preview returns HTTP 409.
+
+## Stage 8 recommendations and analytics
+
+These authenticated GET endpoints use the session account and return no-store responses.
+
+| Endpoint | Role | Response |
+| --- | --- | --- |
+| /api/seeker/recommendations?limit=12&offset=0 | Seeker | Ranked items and total. Limit 1–24 and offset 0–10000. |
+| /api/seeker/recommendations/:jobId/explanation | Seeker | Score and factor breakdown for an eligible listing. |
+| /api/seeker/analytics | Seeker | Own application and saved job counts, recommendation inventory. |
+| /api/employer/analytics?job=123 | Employer | Own job and recruitment totals. Job filter is optional. |
+| /api/ngo/analytics | NGO | Aggregates scoped to currently active consent. |
+| /api/admin/analytics | Administrator | Platform aggregates with demo separation and small-group suppression. |
+
+Missing sessions receive 401, wrong roles receive 403, invalid IDs or paging receive 400, and a job outside the eligible or owned scope receives 404. The profile update accepts optional experience_years, preferred_work_mode and matching_facilities.

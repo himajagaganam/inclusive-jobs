@@ -89,3 +89,7 @@ Run `npm run recruitment:test` to verify ownership, accommodation sharing, conse
 ## Stage 7 accessibility and localization
 
 The Stage 7 interface supports English (India), Telugu and Hindi. Use Accessibility settings to combine themes, text sizing up to 200%, spacing and reduced motion. Open Job assistant for typed commands, guided search or optional browser speech. See [accessibility](docs/ACCESSIBILITY.md), [localization](docs/LOCALIZATION.md) and the [assistant guide](docs/VOICE_ASSISTANT.md).
+
+## Stage 8 recommendations and analytics
+
+Candidates can open Recommended for you or ask the assistant to show recommendations. Each role has an Analytics view. Run npm.cmd run matching:test for the isolated PostgreSQL verification. See [the recommendation guide](docs/RECOMMENDATION_ENGINE.md) and [analytics definitions](docs/ANALYTICS_GUIDE.md).

@@ -23,9 +23,10 @@ function Profile({ value }) {
     const form = new FormData(event.currentTarget);
     const data = Object.fromEntries(form);
     data.preferred_categories = form.getAll('preferred_categories');
-    for (const key of ['skills', 'vocational_skills', 'artistic_talents', 'preferred_locations']) {
+    for (const key of ['skills', 'vocational_skills', 'artistic_talents', 'preferred_locations', 'matching_facilities']) {
       data[key] = data[key].split(/[,،]/u).map(item => item.trim()).filter(Boolean);
     }
+    data.experience_years = data.experience_years === '' ? null : Number(data.experience_years);
     action.run(() => dashboardRequest('/seeker/profile', { method: 'PUT', data }));
   }
   const field = (label, name, options = {}) => <Field label={label} key={name}>
@@ -44,6 +45,8 @@ function Profile({ value }) {
           {field('Private contact (optional)', 'contact', { max: 160 })}
           <Choice label="Education" name="education_level" entries={educationLevels} value={value.education_level ?? 'unspecified'} />
         </div>
+        <Field label="Years of experience (optional)">{id=><input id={id} name="experience_years" type="number"
+          min="0" max="80" defaultValue={value.experience_years ?? ''}/>}</Field>
         {field('Previous experience (optional)', 'experience', { multiline: true })}
       </fieldset>
       <fieldset><legend>{t('Skills and interests')}</legend>
@@ -68,9 +71,12 @@ function Profile({ value }) {
           {field('Preferred locations', 'preferred_locations', { list: true })}
           {field('Preferred employment type', 'employment_preferences')}
           {field('Preferred working hours', 'work_schedule')}
+          <Choice label="Preferred work mode" name="preferred_work_mode" entries={{on_site:'On-site',hybrid:'Hybrid',remote:'Remote'}} value={value.preferred_work_mode ?? ''} optional />
         </div>
       </fieldset>
       <fieldset><legend>{t('Accessibility preferences')}</legend>
+        <p>{t('Enter workplace facilities to use privately in matching. Separate them with commas.')}</p>
+        {field('Facilities for matching (optional)', 'matching_facilities', {list:true})}
         {field('Private accessibility needs (optional)', 'accessibility_needs', { multiline: true })}
       </fieldset>
       <FormMessage action={action} />
@@ -144,6 +150,7 @@ export default function SeekerDashboard({ view }) {
       <p>{t('Explore jobs, update your profile, or save a listing for later.')}</p>
       <div className="button-row"><Link className="button button-primary" to="/jobs">{t('Find jobs')}</Link>
         <Link className="button button-outline" to="?view=profile">{t('Skills and interests')}</Link>
+        <Link className="button button-outline" to="?view=recommendations">{t('Recommended for you')}</Link>
         <Link className="button button-outline" to="?view=saved">{t('Saved jobs')}</Link></div>
     </div>
     <section aria-labelledby="recent-jobs">

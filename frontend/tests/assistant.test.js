@@ -40,6 +40,17 @@ test('assistant plans keep private routing role-bound and cannot submit applicat
   assert.ok(commandPlan(intent('check my application status'),{...seeker,role:'ngo'}).error);
   assert.ok(commandPlan(intent('submit my application'),seeker).error);
   assert.ok(commandPlan(intent('open https://example.test'),seeker).error);
+  for (const [locale, phrase] of [
+    ['en-IN','Find jobs matching my skills'],
+    ['te-IN','నా ఉద్యోగ సిఫార్సులు తెరవండి'],
+    ['hi-IN','मेरी नौकरी की सिफारिशें खोलें'],
+  ]) {
+    const command = recognizeCommand(phrase,locale);
+    assert.deepEqual(commandPlan(command,seeker),{path:'/seeker/dashboard?view=recommendations'});
+    assert.ok(commandPlan(command,{...seeker,role:'employer'}).error);
+  }
+  assert.deepEqual(commandPlan(intent('Explain why this job is recommended'),seeker),
+    {explanation:'/seeker/recommendations/42/explanation'});
 });
 
 test('text size and independent spacing can persist together and legacy spacing migrates', () => {

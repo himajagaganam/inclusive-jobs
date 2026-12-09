@@ -87,3 +87,7 @@ Job saves lock the provider and owned job, update the selected job and replace i
 Migration 006 retains the application, history, accommodation, notification, and audit tables. It adds sanitized profile snapshots, introduction and offer text, response and withdrawal timestamps, structured notification payloads, and a sharing timestamp for accommodations. It adds four tables for interviews, NGO consents, suggestions, and recruitment reports.
 
 Applicants and jobs continue to have a unique pair on applications. Consent is unique per seeker and NGO, a suggestion is unique per consent and job, and an interview is keyed by application. PostgreSQL row locks serialize competing acceptance of an available position. Ordinary status changes never decrement vacancies.
+
+## Stage 8 recommendations and analytics
+
+Stage 8 uses the existing PostgreSQL schema and indexes. Optional structured matching preferences are kept in seeker_profiles.private_details. Ranking reads public job and skill records. Analytics aggregate existing job, application, interview, consent, suggestion and audit records. No score or per-candidate analytics snapshot is persisted.

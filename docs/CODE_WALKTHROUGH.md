@@ -46,3 +46,7 @@ The job details route opens a seeker-only application preview. The API assembles
 ## Stage 7 accessibility and localization
 
 Start at AssistantLauncher.jsx for the shared dialog, then follow AssistantPanel.jsx to assistantCommands.js for intent matching and destination selection. useSpeech.js handles recognition and synthesis. GuidedSearch.jsx uses existing discovery filters. accessibilityPreferences.js validates saved settings and upgrades legacy combined spacing.
+
+## Stage 8 recommendations and analytics
+
+Follow the authenticated routes in backend/src/routes/dashboard.js to recommendations.js and analytics.js. The scoring module accepts a profile and job and returns a score plus factor states. Recommendations.jsx renders job cards and the breakdown, and Analytics.jsx renders labeled counts, status lists and bars.

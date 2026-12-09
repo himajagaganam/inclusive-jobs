@@ -42,3 +42,7 @@ Recruitment routes authorize users before delegating to services. Applicant- and
 ## Stage 7 accessibility and localization
 
 The shared layout mounts the assistant on public and authenticated routes. The locale registry controls interface options and persisted language. The assistant parses bounded text into fixed intents and delegates searches and reads to existing routes and APIs. Speech adapters are optional browser capabilities. Backend authorization continues to control recruitment and accommodation access.
+
+## Stage 8 recommendations and analytics
+
+matching.js calculates deterministic scores. recommendations.js supplies eligible published jobs from jobs.js and uses the signed-in profile. analytics.js aggregates PostgreSQL rows behind role-scoped routes. The candidate dashboard and assistant share factor labels for the three supported locales.

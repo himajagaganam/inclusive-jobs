@@ -84,3 +84,11 @@ Added the PostgreSQL pool, database health route, public jobs routes, a guarded 
 - Kept assistant commands on approved routes and existing authorized reads. Sensitive writes still require explicit form confirmation. No schema migration or speech-provider dependency was added.
 - Automated checks reported 33 passed, 0 failed and 0 skipped. The initial authentication DNS failure passed on retry. The production build succeeded with a chunk-size warning.
 - See [the accessibility testing record](ACCESSIBILITY_TESTING.md) for browser results and pending manual verification.
+
+## Stage 8 explainable matching and analytics
+
+- Added deterministic, weighted recommendations and private score explanations for eligible published jobs. Added role-specific PostgreSQL analytics and wired the dashboard and assistant in English, Telugu and Hindi.
+- Isolated database coverage includes music, housekeeping, hospitality, tailoring, retail and software roles, updated preferences, unavailable listings, cold-start output, ownership, offer acceptance and NGO consent revocation.
+- Separate Edge sessions verified recommendation explanations, profile changes, saving, assistant commands and four role analytics dashboards. Five targeted axe scans reported zero violations. A high-contrast administrator view at 390 pixels and 150% application text reflowed without horizontal scrolling. Screenshots are in docs/screenshots/stage-8.
+- The final automated tally was 38 passed, zero failed and zero skipped. The database suite passed after a transient Neon DNS retry. The production build completed and Vite warned about its 533.77 kB initial chunk. Stage 10 can evaluate deferring locale bundles and splitting shared frontend libraries.
+- No migration or new dependency was required. Employer preferred-skill tags are not stored separately. Current analytics measure live states and recorded timestamps. Full native-speaker and screen-reader review remain pending.
