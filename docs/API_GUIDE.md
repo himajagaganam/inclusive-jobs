@@ -1,0 +1,41 @@
+# API guide
+
+In development, send requests to `http://127.0.0.1:5000` or use the Vite proxy at `http://127.0.0.1:5173/api`.
+
+| Request | Success | Failure |
+|---|---|---|
+| GET /api/health | HTTP 200, `{"status":"ok"}` | Independent of database availability. |
+| GET /api/health/db | HTTP 200, `{"status":"ok"}` | HTTP 503, `{"status":"unavailable"}`. |
+| GET /api/jobs | HTTP 200, `{"jobs":[]}` when empty. Otherwise returns published jobs with their organizations. | HTTP 500, `{"error":"Internal server error"}` on unexpected errors. |
+| GET /api/jobs/:id | HTTP 200 with a `job` object, including `required_skills` and `accessibility_features`. | HTTP 400 for an invalid ID, HTTP 404 for a missing or unpublished job, HTTP 500 on unexpected errors. |
+
+Public job data includes title, description, location, work mode, employment type, experience, salary fields, publication time and organization ID, name and verification status. An accessibility entry contains its feature name and status. Public reads omit candidate profiles, preferences, applications and accommodation requests.
+
+```sh
+curl http://127.0.0.1:5000/api/health/db
+curl http://127.0.0.1:5000/api/jobs
+curl http://127.0.0.1:5000/api/jobs/1
+```
+
+## Verified with the Stage 2 demo data
+
+The database-backed Stage 2 checks returned HTTP 200 for both health routes and both job read routes. The list returned 12 published jobs. A job details response included two required skills and three workplace accessibility entries. An invalid ID returned HTTP 400 with `{"error":"Invalid job ID"}`. A nonexistent ID returned HTTP 404 with `{"error":"Job not found"}`.
+
+## Authentication endpoints
+
+Authentication requests use the same-origin API. POST requests require a trusted `Origin` and a JSON content type. Login and registration set an HTTP-only cookie. Send an empty JSON object for logout.
+
+| Request | Input and outcome |
+|---|---|
+| POST /api/auth/register | Accepts `fullName`, `email`, `password`, `role`, and `organizationName` for employers and NGOs. Returns HTTP 201 and `{ "user": { ... } }`. Invalid fields or roles return HTTP 400, and a duplicate email returns HTTP 409. |
+| POST /api/auth/login | Accepts `email` and `password`. Returns HTTP 200 and the safe user record. Unknown accounts, incorrect passwords and disabled accounts return HTTP 401 with the same message. |
+| GET /api/auth/me | Returns HTTP 200 with the current user's ID, email, full name, account status, role and organization summary when applicable. Returns HTTP 401 without a valid active session. |
+| POST /api/auth/logout | Returns HTTP 204 and clears the session cookie. |
+| GET /api/auth/access/:role | Checks the matching seeker, employer, NGO or admin role. Returns HTTP 200 with `{"allowed":true}`, HTTP 401 without a session or HTTP 403 for an insufficient role. |
+| GET /api/auth/organization-access | Requires an active employer or NGO account with a verified organization. Returns HTTP 200 on success and HTTP 403 for insufficient permission. |
+
+Mutations reject an untrusted or missing Origin with HTTP 403. Rate-limited login or registration requests receive HTTP 429.
+
+## Stage 4 job discovery fields
+
+The published jobs list now includes `required_skills` and `accessibility_features`, using the same data returned by job details. Both queries use the same published-only selection. The frontend filters the current list locally. Pagination and server-side search are outside this stage.

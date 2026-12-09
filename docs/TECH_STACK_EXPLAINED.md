@@ -1,0 +1,23 @@
+# Technology stack explained
+
+## Stage 1
+
+- React and React DOM define UI components and render them into the browser.
+- Vite serves the frontend during development and bundles production assets. Its React plugin handles React-specific development integration.
+- Tailwind CSS generates styles from utility classes through its Vite plugin.
+- React Router chooses a component based on the browser URL.
+- Node.js runs the backend. Express matches HTTP requests to handlers and sends JSON responses.
+- npm workspaces let the frontend and backend declare their own dependencies while sharing a root lockfile. concurrently starts both development processes from one command.
+- Node.js provides environment file loading, the test runner, assertions and the HTTP client used by the test.
+
+## Stage 2 and planned technologies
+
+Stage 2 defines a PostgreSQL schema for Neon. The pg package pools connections and uses parameterized SQL so user values are supplied separately from query text. bcrypt hashes passwords during opt-in demo seeding. JWT authentication is planned for a later stage. Render is the deployment target and GitHub is the intended remote repository host.
+
+## Stage 3 authentication libraries
+
+- `jsonwebtoken` signs expiring tokens and checks signatures and claims.
+- `cookie-parser` reads incoming HTTP cookies.
+- `helmet` sets security-related HTTP headers.
+- `express-rate-limit` throttles repeated authentication attempts.
+- `bcrypt`, already installed for development seeding, salts and hashes new passwords and verifies login attempts.

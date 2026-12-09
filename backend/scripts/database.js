@@ -1,0 +1,163 @@
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { closeDatabase, databasePool, query } from '../src/config/db.js';
+
+const tableNames = [
+  'accessibility_features', 'accommodation_requests', 'application_status_history',
+  'applications', 'audit_logs', 'job_accessibility_features', 'job_skills', 'jobs',
+  'notifications', 'organizations', 'saved_jobs', 'schema_migrations',
+  'seeker_accessibility_needs', 'seeker_profiles', 'seeker_skills', 'skills', 'users',
+];
+const fixtures = [
+  ['bridgework-studio@example.invalid', 'employer'],
+  ['openpath-collective@example.invalid', 'ngo'],
+  ['cleargrain-analytics@example.invalid', 'employer'],
+  ['stillwater-support@example.invalid', 'employer'],
+  ['candidate-a@example.invalid', 'seeker'],
+  ['candidate-b@example.invalid', 'seeker'],
+];
+
+class CommandError extends Error {}
+
+const migrationFiles = [
+  ['001', '../../database/schema.sql'],
+  ['002', '../../database/migrations/002_user_full_name.sql'],
+];
+
+async function verifyTarget(client, expectedDatabase) {
+  // Serialize our migration and seed sessions, including the first migration.
+  await client.query("SELECT pg_advisory_xact_lock(hashtext('inclusive_jobs.database_setup'))");
+
+  const { rows: [target] } = await client.query(`
+    SELECT current_database() AS name,
+           to_regnamespace('inclusive_jobs') IS NOT NULL AS schema_exists
+  `);
+  if (!expectedDatabase || expectedDatabase !== target.name) {
+    throw new CommandError('Confirm the dedicated development database with INCLUSIVE_JOBS_DEV_DATABASE.');
+  }
+
+  const { rows } = await client.query(`
+    SELECT n.nspname AS schema, c.relname AS name, c.relkind AS kind
+    FROM pg_class AS c JOIN pg_namespace AS n ON n.oid = c.relnamespace
+    WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')
+      AND left(n.nspname, 3) <> 'pg_'
+      AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
+      AND NOT EXISTS (
+        SELECT 1 FROM pg_depend AS d
+        WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.deptype = 'e'
+      )
+  `);
+  const names = rows.map(row => row.name);
+  const tracked = names.includes('schema_migrations');
+  if (rows.some(row => row.schema !== 'inclusive_jobs' || row.kind !== 'r' || !tableNames.includes(row.name))
+      || (target.schema_exists && (!tracked || names.length !== tableNames.length))) {
+    throw new CommandError('Unexpected or conflicting database tables found. No changes were applied.');
+  }
+  return tracked;
+}
+
+async function runWrite(action) {
+  if (process.env.NODE_ENV === 'production') {
+    throw new CommandError('These database commands require a dedicated development database.');
+  }
+  const expectedDatabase = process.env.INCLUSIVE_JOBS_DEV_DATABASE;
+  if (!expectedDatabase) {
+    throw new CommandError('Set INCLUSIVE_JOBS_DEV_DATABASE after confirming the Neon development branch and database.');
+  }
+  const migrations = await Promise.all(migrationFiles.map(async ([version, file]) => {
+    const sql = await readFile(new URL(file, import.meta.url), 'utf8');
+    const checksum = createHash('sha256').update(sql.replaceAll('\r\n', '\n')).digest('hex');
+    return { version, sql, checksum };
+  }));
+  const client = await databasePool().connect();
+
+  try {
+    await client.query('BEGIN');
+    const tracked = await verifyTarget(client, expectedDatabase);
+    const applied = tracked
+      ? (await client.query('SELECT version, checksum FROM inclusive_jobs.schema_migrations ORDER BY version')).rows
+      : [];
+    if ((tracked && !applied.length) || applied.some((row, index) =>
+      row.version !== migrations[index]?.version || row.checksum !== migrations[index]?.checksum)) {
+      throw new CommandError('Unexpected migration history or modified migration. No changes were applied.');
+    }
+
+    const pending = migrations.slice(applied.length);
+
+    if (action === 'migrate' && !tracked) {
+      await client.query('CREATE SCHEMA inclusive_jobs');
+      await client.query(`
+        CREATE TABLE inclusive_jobs.schema_migrations (
+          version text PRIMARY KEY,
+          checksum text NOT NULL,
+          applied_at timestamptz NOT NULL DEFAULT now()
+        )
+      `);
+    }
+
+    if (action === 'migrate') {
+      for (const { version, sql, checksum } of pending) {
+        await client.query(sql);
+        await client.query(
+          'INSERT INTO inclusive_jobs.schema_migrations (version, checksum) VALUES ($1, $2)',
+          [version, checksum],
+        );
+      }
+    }
+
+    if (action === 'seed') {
+      if (pending.length) throw new CommandError('Run the database migrations before demo seeding.');
+      const password = process.env.DEMO_ACCOUNT_PASSWORD ?? '';
+      const passwordBytes = Buffer.byteLength(password);
+      if (process.env.INCLUSIVE_JOBS_SEED_DEMO !== 'true' || passwordBytes < 12 || passwordBytes > 72) {
+        throw new CommandError('Enable demo seeding and supply a demo password of 12 to 72 UTF-8 bytes.');
+      }
+      const { default: bcrypt } = await import('bcrypt');
+      for (const [email, role] of fixtures) {
+        const { rows } = await client.query('SELECT role FROM inclusive_jobs.users WHERE email = $1', [email]);
+        if (rows.length && rows[0].role !== role) throw new CommandError('A demo account conflicts with an existing role.');
+        if (!rows.length) {
+          const hash = await bcrypt.hash(password, 12);
+          await client.query(
+            'INSERT INTO inclusive_jobs.users (email, password_hash, role) VALUES ($1, $2, $3)',
+            [email, hash, role],
+          );
+        }
+      }
+      const seed = await readFile(new URL('../../database/seed.sql', import.meta.url), 'utf8');
+      await client.query(seed);
+    }
+    await client.query('COMMIT');
+    if (action === 'seed') {
+      console.log('Demo seed completed.');
+    } else if (pending.length) {
+      console.log(`Applied migrations: ${pending.map(migration => migration.version).join(', ')}.`);
+    } else {
+      console.log('All migrations already applied.');
+    }
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+const action = process.argv[2];
+try {
+  if (!process.env.DATABASE_URL) throw new CommandError('DATABASE_URL is missing.');
+  if (action === 'check') {
+    await query('SELECT 1');
+    console.log('Database connection available.');
+  } else if (action === 'migrate' || action === 'seed') {
+    await runWrite(action);
+  } else {
+    throw new CommandError('Use check, migrate or seed.');
+  }
+} catch (error) {
+  const code = /^[A-Z0-9_]{2,30}$/.test(error.code ?? '') ? ` (${error.code})` : '';
+  console.error(error instanceof CommandError ? error.message : `Database command failed${code}.`);
+  process.exitCode = 1;
+} finally {
+  await closeDatabase();
+}
