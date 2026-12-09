@@ -39,3 +39,38 @@ Mutations reject an untrusted or missing Origin with HTTP 403. Rate-limited logi
 ## Stage 4 job discovery fields
 
 The published jobs list now includes `required_skills` and `accessibility_features`, using the same data returned by job details. Both queries use the same published-only selection. The frontend filters the current list locally. Pagination and server-side search are outside this stage.
+
+## Stage 4.1 public job and registration additions
+
+The public projection includes provider type, category, source language, demonstration marker, education, responsibilities, vacancies, deadline, pay period, schedule and training when present. Availability is open, expired or filled. Public reads exclude draft, paused, closed and non-visible jobs. Provider account and contact fields remain private.
+
+Employer registration accepts `providerType` and optional `privateContactEmail`. The existing `organizationName` field now serves as a public provider display name. Individual, household and freelance-client accounts may omit it and use a generic label.
+
+## Stage 5 dashboard APIs
+
+All dashboard endpoints require an active JWT session. Mutations require a trusted Origin and JSON, including an empty object for actions without additional fields.
+
+| Role | Endpoints |
+|---|---|
+| Employer or NGO | GET /api/employer/jobs, GET /api/employer/jobs/:id, POST /api/employer/jobs, PATCH /api/employer/jobs/:id, POST /api/employer/jobs/:id/{publish,pause,reopen,close}, PUT /api/employer/profile, GET /api/employer/facilities |
+| Seeker | GET and PUT /api/seeker/profile, GET /api/seeker/saved-jobs, PUT and DELETE /api/seeker/saved-jobs/:id |
+| Administrator | GET /api/admin/overview, POST /api/admin/providers/:id/verification, POST /api/admin/jobs/:id/review, POST /api/admin/users/:id/status |
+| Any active account | GET /api/notifications |
+
+The employer publish endpoint submits a draft for review. Administrator approval publishes it. Verification and moderation accept `decision` of `approve` or `reject`. Account status accepts `suspend` or `restore`. The server responds with 400 for invalid fields, 401 for unauthenticated sessions, 403 for insufficient role or verification, 404 for missing or unowned jobs, and 409 for invalid transitions.
+
+## Stage 6 recruitment endpoints
+
+Dashboard routes require an active session and enforce role and ownership. Mutations require trusted-origin JSON.
+
+| Area | Methods and paths |
+|---|---|
+| Submit | GET /api/jobs/:id/application-preview, POST /api/jobs/:id/applications |
+| Seeker tracking | GET /api/seeker/applications, GET /api/seeker/applications/:id, POST /api/seeker/applications/:id/{withdraw,offer-response,reschedule,accommodations}, PATCH /api/seeker/accommodations/:id |
+| Job provider | GET /api/employer/applications, GET /api/employer/jobs/:id/applications, GET /api/employer/applications/:id, PATCH /api/employer/applications/:id/status, POST and PATCH /api/employer/applications/:id/interview, PATCH /api/employer/accommodations/:id |
+| Notifications | GET /api/notifications, PATCH /api/notifications/:id/read, POST /api/notifications/read-all |
+| Seeker assistance | GET /api/seeker/assistance/ngos, GET and POST /api/seeker/assistance, PATCH /api/seeker/assistance/:id |
+| NGO assistance | GET /api/ngo/assistance, GET /api/ngo/assistance/:id/profile, POST /api/ngo/assistance/:id/suggestions |
+| Reports | POST /api/applications/:id/report, GET /api/admin/recruitment-reports, PATCH /api/admin/recruitment-reports/:id |
+
+Application submission uses the returned profile version and explicit confirmation. Accommodation sharing, NGO consent changes and offer responses also require body confirmation. A conflict such as duplicate submission, invalid transition, exhaustion of available vacancies or a stale preview returns HTTP 409.

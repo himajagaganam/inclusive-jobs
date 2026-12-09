@@ -24,3 +24,17 @@ React authentication context handles session restoration, registration, login an
 ## Stage 4 public experience
 
 React Router places the homepage, discovery, details, informational pages and secured dashboard routes inside a shared site layout. The jobs service calls the existing public endpoints. The list and detail SQL now share a published-jobs projection that includes required skills and workplace feature statuses. Search and filtering run in the browser over the current small dataset. The API uses the same published-only boundary, and cookie authentication still runs through Express.
+
+## Stage 4.1 marketplace and access services
+
+The server keeps provider ownership and existing roles while broadening the organization record with provider types and private contact fields. Public job reads expose a fixed projection and calculate availability using PostgreSQL time. Discovery applies education, category, experience and vacancy filters to the current dataset without publishing write routes.
+
+The React layout mounts accessibility and language controls for every route. The preference provider validates settings before storing them and applies CSS tokens to the document root. i18next handles interface strings. Dynamic job translation and optional speech are separate adapters so public discovery works with plain text and a standard browser.
+
+## Stage 5 dashboard workflow
+
+The dashboard router authenticates the cookie, checks roles and trusted origins, and routes requests to owner-scoped services. The provider dashboard fetches its own jobs and counts their statuses. Administrator review and provider actions use transactional lifecycle rules. The seeker dashboard calls the same public jobs service and uses separate private endpoints for saved jobs and profile edits. React refetches dashboard data after successful actions.
+
+## Stage 6
+
+Recruitment routes authorize users before delegating to services. Applicant- and owner-scoped SQL protects application, interview, and accommodation reads. Mutations use transactions to keep lifecycle state, history, notifications, audits and vacancies consistent. The NGO assistance service checks the current verified organization and consent before any limited access or job suggestion.

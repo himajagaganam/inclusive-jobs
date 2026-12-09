@@ -5,13 +5,15 @@ import { readFile } from 'node:fs/promises';
 import test, { after } from 'node:test';
 import app from '../src/app.js';
 import { closeDatabase, databasePool, query } from '../src/config/db.js';
+import { findPublishedJob, listPublishedJobs } from '../src/services/jobs.js';
 
 after(closeDatabase);
 
-test('isolated schema seeds twice and rejects duplicate applications', async () => {
+test('isolated schema seeds twice, enforces listing visibility, and rejects duplicate applications', async () => {
   const schema = `inclusive_jobs_test_${randomUUID().replaceAll('-', '')}`;
   const baseline = await readFile(new URL('../../database/schema.sql', import.meta.url), 'utf8');
   const seed = await readFile(new URL('../../database/seed.sql', import.meta.url), 'utf8');
+  const marketplace = await readFile(new URL('../../database/migrations/003_universal_marketplace.sql', import.meta.url), 'utf8');
   const client = await databasePool().connect();
   try {
     await client.query('BEGIN');
@@ -41,6 +43,28 @@ test('isolated schema seeds twice and rejects duplicate applications', async () 
       `);
       assert.deepEqual(counts, { organizations: 4, jobs: 12, applications: 2, history: 2, notifications: 2 });
     }
+
+    await client.query(marketplace.replaceAll('inclusive_jobs.', `${schema}.`));
+    const dashboards = await readFile(new URL('../../database/migrations/004_dynamic_marketplace.sql', import.meta.url), 'utf8');
+    await client.query(dashboards.replaceAll('inclusive_jobs.', `${schema}.`));
+    const runQuery = (sql, values) => client.query(sql.replaceAll('inclusive_jobs.', `${schema}.`), values);
+    await runQuery('UPDATE inclusive_jobs.jobs SET is_demo = true');
+    const { rows } = await runQuery('SELECT id FROM inclusive_jobs.jobs ORDER BY id LIMIT 8');
+    const [paused, closed, draft, hidden, review, scheduled, filled, expired] = rows.map(row => row.id);
+    for (const [id, status] of [[paused, 'paused'], [closed, 'closed'], [draft, 'draft']]) {
+      await runQuery('UPDATE inclusive_jobs.jobs SET publication_status = $1 WHERE id = $2', [status, id]);
+    }
+    await runQuery("UPDATE inclusive_jobs.jobs SET moderation_status = 'hidden' WHERE id = $1", [hidden]);
+    await runQuery("UPDATE inclusive_jobs.jobs SET moderation_status = 'under_review' WHERE id = $1", [review]);
+    await runQuery("UPDATE inclusive_jobs.jobs SET published_at = now() + interval '1 day' WHERE id = $1", [scheduled]);
+    await runQuery('UPDATE inclusive_jobs.jobs SET vacancies = 0 WHERE id = $1', [filled]);
+    await runQuery("UPDATE inclusive_jobs.jobs SET application_deadline = now() - interval '1 day' WHERE id = $1", [expired]);
+    const publicJobs = await listPublishedJobs(runQuery);
+    assert.equal(publicJobs.length, 6);
+    assert.equal(await findPublishedJob(paused, runQuery), undefined);
+    assert.equal(await findPublishedJob(hidden, runQuery), undefined);
+    assert.equal(publicJobs.find(job => job.id === filled).availability, 'filled');
+    assert.equal(publicJobs.find(job => job.id === expired).availability, 'expired');
 
     await assert.rejects(
       client.query(`
@@ -72,7 +96,7 @@ test('public endpoints serve PostgreSQL data from the seeded development schema'
       (SELECT count(*)::int FROM inclusive_jobs.notifications) AS notifications
   `).catch(() => { throw new Error('Could not query the development database. Verify its connection and run migration and seed.'); });
   assert.deepEqual(result.rows[0], {
-    organizations: 4, jobs: 12, skills: 16, features: 8, candidates: 2, applications: 2, notifications: 2,
+    organizations: 14, jobs: 48, skills: 16, features: 8, candidates: 2, applications: 2, notifications: 2,
   });
 
   const server = app.listen(0, '127.0.0.1');
@@ -92,10 +116,20 @@ test('public endpoints serve PostgreSQL data from the seeded development schema'
   const list = await fetch(`${base}/jobs`);
   assert.equal(list.status, 200);
   const { jobs } = await list.json();
-  assert.equal(jobs.length, 12);
+  assert.equal(jobs.length, 48);
   assert.ok(jobs.every(job => job.organization.name.includes('Fictional Demo')));
+  assert.equal(new Set(jobs.map(job => job.category)).size, 14);
+  assert.equal(new Set(jobs.map(job => job.organization.provider_type)).size, 11);
+  for (const job of jobs) {
+    const expected = job.application_deadline && Date.parse(job.application_deadline) <= Date.now()
+      ? 'expired' : job.vacancies === 0 ? 'filled' : 'open';
+    assert.equal(job.availability, expected);
+  }
+  assert.ok(jobs.some(job => job.education_level === 'none' && job.min_years_experience === 0));
+  assert.ok(jobs.every(job => job.is_demo && !Object.hasOwn(job.organization, 'private_contact_email')));
 
-  const details = await fetch(`${base}/jobs/${jobs[0].id}`);
+  const sample = jobs.find(job => job.required_skills.length === 2);
+  const details = await fetch(`${base}/jobs/${sample.id}`);
   assert.equal(details.status, 200);
   const { job } = await details.json();
   assert.equal(job.required_skills.length, 2);

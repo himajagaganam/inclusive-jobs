@@ -1,8 +1,13 @@
+import { useTranslation } from 'react-i18next';
 import { MapPin, Search } from 'lucide-react';
 import { useNavigate } from 'react-router';
+import { useState } from 'react';
+import { VoiceSearch } from './VoiceControls.jsx';
 
 export default function JobSearch() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
+  const [keyword, setKeyword] = useState('');
   function search(event) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -15,16 +20,16 @@ export default function JobSearch() {
   }
 
   return (
-    <form className="hero-search" onSubmit={search} role="search" aria-label="Find a job">
+    <><form className="hero-search" onSubmit={search} role="search" aria-label={t("Find a job")}>
       <label className="search-field">
         <Search size={21} aria-hidden="true" />
-        <span>Job title or skill<input name="q" placeholder="e.g. design or SQL" /></span>
+        <span>{t("Job title or skill")}<input name="q" value={keyword} onChange={event => setKeyword(event.target.value)} placeholder={t("e.g. tailoring or hospitality")} /></span>
       </label>
       <label className="search-field">
         <MapPin size={21} aria-hidden="true" />
-        <span>Location<input name="location" placeholder="e.g. Bengaluru" /></span>
+        <span>{t("Location")}<input name="location" placeholder={t("e.g. Bengaluru")} /></span>
       </label>
-      <button className="button button-primary" type="submit"><Search size={17} aria-hidden="true" />Search jobs</button>
-    </form>
+      <button className="button button-primary" type="submit"><Search size={17} aria-hidden="true" />{t("Search jobs")}</button>
+    </form><VoiceSearch onTranscript={setKeyword} /></>
   );
 }

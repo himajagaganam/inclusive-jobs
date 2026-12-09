@@ -30,6 +30,21 @@ export function query(sql, values) {
   return databasePool().query(sql, values);
 }
 
+export async function transaction(work) {
+  const client = await databasePool().connect();
+  try {
+    await client.query('BEGIN');
+    const result = await work(client.query.bind(client));
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 export async function closeDatabase() {
   if (pool) {
     await pool.end();

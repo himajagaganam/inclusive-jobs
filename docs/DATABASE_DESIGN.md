@@ -67,3 +67,23 @@ GROUP BY status;
 ```
 
 Use `WHERE j.id = $1` with `pg.query(sql, [jobId])` in application code. PostgreSQL receives the ID as a value separate from the query text.
+
+## Stage 4.1 marketplace fields
+
+Migration 003 adds provider type and optional private contact email to the existing organizations table, preserving roles and ownership. Public jobs explicitly select the provider display name and type. Private contact email and account identity are outside that projection. The MVP uses an existing organization row even for an individual or household.
+
+Jobs now store broad category codes, optional custom category, education level, qualifications, responsibilities, vacancies, deadline, pay frequency, training, schedule, source language and a demo flag. Paused, closed and draft listings stay outside public reads, as do listings with non-visible moderation states. Visible published vacancies are expired at the stored deadline, filled when the supplied vacancy count is zero, and otherwise open. Missing vacancy counts and legacy qualification details are left unspecified.
+
+The opt-in marketplace seed adds 36 explicitly fictional jobs and 10 fictional providers. It uses stable slugs and conflict-safe inserts. The old demo listings receive metadata while their IDs, descriptions, accounts and applications remain intact.
+
+## Stage 5 marketplace persistence
+
+Migration 004 adds provider city, optional accommodation availability, a private seeker profile details object, rejected moderation status, and audit event codes. Existing job, user, provider, skill, facility and notification tables are reused. Migration 005 stores a public title snapshot for saved jobs. Existing migration files and listing identifiers are preserved.
+
+Job saves lock the provider and owned job, update the selected job and replace its skill and facility links in a single transaction. Publishing and review lock relevant rows until their state and audit writes are committed. The private seeker profile uses validated lists and optional fields. Neither the public jobs projection nor provider dashboards read that data.
+
+## Stage 6 recruitment
+
+Migration 006 retains the application, history, accommodation, notification, and audit tables. It adds sanitized profile snapshots, introduction and offer text, response and withdrawal timestamps, structured notification payloads, and a sharing timestamp for accommodations. It adds four tables for interviews, NGO consents, suggestions, and recruitment reports.
+
+Applicants and jobs continue to have a unique pair on applications. Consent is unique per seeker and NGO, a suggestion is unique per consent and job, and an interview is keyed by application. PostgreSQL row locks serialize competing acceptance of an available position. Ordinary status changes never decrement vacancies.

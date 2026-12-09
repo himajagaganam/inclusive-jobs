@@ -1,0 +1,13 @@
+import { interfaceRows } from './interface.js';
+import { contentRows } from './content.js';
+import { marketplaceRows } from './marketplace.js';
+import { dashboardRows } from './dashboard.js';
+import { recruitmentRows } from './recruitment.js';
+
+const rows = [interfaceRows, contentRows, marketplaceRows, dashboardRows, recruitmentRows].flatMap(text =>
+  text.trim().split('\n').map(row => row.split('|')));
+
+export const resources = Object.fromEntries(['en', 'te', 'hi'].map((code, index) => [
+  code,
+  { translation: Object.fromEntries(rows.map(row => [row[0], row[index]])) },
+]));

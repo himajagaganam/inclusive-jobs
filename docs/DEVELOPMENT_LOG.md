@@ -49,3 +49,30 @@ Added the PostgreSQL pool, database health route, public jobs routes, a guarded 
 - Headless Edge at 1440 × 1000 and 390 × 844 verified navigation, registration for all three public roles, password visibility, login success and failure, logout, session restoration, access guards, all four dashboard roles, keyboard skip and Escape controls, and mobile layout reflow. Browser-created accounts used a separate transaction-scoped PostgreSQL schema that rolled back.
 - axe reported zero violations in seven audited desktop and mobile views. This was a targeted automated scan and keyboard check. Screenshots are in `docs/screenshots/`.
 - All 21 existing automated tests passed with zero failures and zero skips on the successful runs. The authentication suite passed after retrying a transient Neon DNS failure. The frontend production build succeeded.
+
+## Stage 4.1
+
+- Migration 003 expanded job and provider metadata while preserving the existing roles and records. The development database contains 48 fictional listings in 14 categories, 14 providers representing all 11 provider types, 16 accounts, and the original two applications. The availability breakdown was 46 open, one expired and one filled. Twenty-three listings require no formal education and 34 require no prior experience.
+- Guarded migration reruns reported no pending work. The opt-in seed ran twice with matching record counts and a matching job-row digest. Isolated tests verified that scheduled, draft, paused, closed, hidden and under-review listings stay outside public reads.
+- All 27 automated tests passed with zero failures and zero skips. The frontend production build passed. The localization packages were audited after updating i18next to the patched release, and npm reported zero known vulnerabilities.
+- Edge verified English, Telugu and Hindi routes, switching and persistence, source listing language, labeled untranslated fallback, education, experience and availability filtering, and household registration without a company name. Browser-created accounts were rolled back.
+- Automated browser checks covered desktop, a 390 px touch viewport and 320 px reflow with 150% text, widest spacing and the preferences dialog. axe reported zero violations in the homepage and dialog for all five themes. Keyboard focus, Escape, preference persistence and reset were checked. Screen-reader and physical-device reviews are still needed.
+- Headless Edge reported a recognition API and zero installed voices. Simulated recognition and synthesis verified deliberate start, transcript review, typed fallback and read-aloud controls. Physical microphone recognition and audible playback were not verified.
+- Screenshots are available in `docs/screenshots/stage-4.1/`.
+
+## Stage 5
+
+- Employers and NGOs can create and preview private drafts, maintain their provider profiles, submit jobs after verification, and edit, pause, reopen or close their own listings. Administrators verify providers and review listings separately. Approved, eligible jobs appear in the same PostgreSQL discovery API used by seekers.
+- Added seeker profile editing, persistent saved jobs, provider moderation notifications, account suspension and restoration, and administrator audit activity. Saved listings retain a public title snapshot while new edits are private.
+- Neon recorded migrations 004 and 005. Repeat migration reported no pending changes. The development database still contains 48 jobs, 14 providers, 16 accounts and two applications. It has no administrator account. The opt-in development bootstrap is documented in the README.
+- The backend, frontend, database, authentication and marketplace suites reported 28 passing tests with zero failures or skips on successful runs. An expired-job regression test passed after retrying a transient Neon DNS failure. The production build succeeded.
+- Headless Edge verified separate provider, administrator and seeker sessions through registration, preview, draft, verification, moderation, public discovery, saving, pause, reopening, editing, re-approval and closure. It also checked mobile profile persistence and Telugu and Hindi provider screens. axe reported zero violations in four audited views. Browser and API test data were rolled back.
+
+## Stage 6
+
+- Migration 006 applied on Neon and reran as a no-op. Existing records were preserved. The migration adds recruitment fields, scheduled interviews, NGO consent and suggestions, categorized reports and structured notification events.
+- Separate Edge browser sessions verified nontechnical job creation and publication, seeker discovery, confirmed submission without attachments, persistence across reopening, duplicate rejection, shared accommodations and provider response, shortlisting, scheduling and rescheduling, selection, an accepted offer, and the live vacancy count changing from two to one. The candidate and provider dashboards reflected the result. The run also checked notification read state, unrelated account denial, NGO consent and revocation, and refusal of new applications after closure.
+- The isolated Neon API suite verified status transitions, withdrawal, accommodation decline leaving the application active, consent and ownership restrictions, notification privacy, and two concurrent acceptances of the final vacancy. One acceptance succeeded and the second returned HTTP 409. Isolated test schemas were removed.
+- Final successful automated runs reported 29 tests passed, zero failed and zero skipped across backend, frontend, database, authentication, marketplace and recruitment suites. A transient Neon DNS failure passed on retry. The production build passed with route-level code splitting.
+- Edge verified keyboard confirmation, withdrawal dialog focus return, mobile reflow, high contrast and increased text, and English, Telugu and Hindi candidate recruitment screens. Four targeted axe scans found zero violations. Screenshots are in `docs/screenshots/stage-6/`.
+- Résumé attachments, external notification channels, external calendars and advanced voice remain unimplemented. Screen-reader and native-speaker reviews remain outstanding.

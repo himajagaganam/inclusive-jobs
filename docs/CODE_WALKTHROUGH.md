@@ -31,3 +31,14 @@ The Vite proxy applies during development. Production routing will be configured
 - The homepage search writes the keyword and location to the jobs URL. `JobsPage` reads those values with React Router, filters the small published dataset in the browser, and renders the matching `JobCard` components.
 - `useJobs` calls the API service and cancels stale requests when a page changes. The details page fetches one listing separately.
 - `AuthRoute` uses the existing authentication context for session restoration and role redirects. `DashboardShell` displays the signed-in identity and links to existing pages.
+
+## Stage 5
+
+- `JobEditor` collects listing details and supports a local preview. Save and submit call the authenticated provider API.
+- `dashboard-jobs.js` checks ownership and lifecycle state and writes job, skill, facility and audit data together.
+- `dashboard.js` handles administrator decisions, seeker profiles, snapshots for saved jobs and account notifications.
+- The public list and job details continue to use one PostgreSQL projection. Real jobs become visible only after approval and disappear when availability changes.
+
+## Stage 6
+
+The job details route opens a seeker-only application preview. The API assembles and versions the permitted profile fields, then stores the candidate-confirmed snapshot. The recruitment dashboard loads its own lists and details. The backend decides allowed transitions and uses a transaction for each decision. The NGO service grants limited access through a separate consent record.

@@ -1,8 +1,12 @@
+import { useTranslation } from 'react-i18next';
+import { Suspense } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { LogOut, Menu, X } from 'lucide-react';
 import { dashboardPath } from '../AuthRoute.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import AccessibilityTools from './AccessibilityTools.jsx';
+import Status from '../ui/Status.jsx';
 
 const links = [
   ['Home', '/'], ['Find Jobs', '/jobs'], ['For Employers', '/employers'],
@@ -10,15 +14,17 @@ const links = [
 ];
 
 export function Brand() {
+  const { t } = useTranslation();
   return (
     <Link to="/" className="brand">
       <img src="/brand.svg" alt="" width="40" height="40" />
-      <span>InclusiveJobs<small>Talent Beyond Barriers</small></span>
+      <span>InclusiveJobs<small>{t("Talent Beyond Barriers")}</small></span>
     </Link>
   );
 }
 
 export function LogoutButton() {
+  const { t } = useTranslation();
   const { signOut } = useAuth();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -36,14 +42,15 @@ export function LogoutButton() {
   return (
     <div>
       <button className="button button-outline" type="button" onClick={logout} disabled={busy}>
-        <LogOut size={16} aria-hidden="true" />{busy ? 'Logging out…' : 'Log out'}
+        <LogOut size={16} aria-hidden="true" />{busy ? t("Logging out…") : t("Log out")}
       </button>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && <p className="form-error" role="alert">{t(error)}</p>}
     </div>
   );
 }
 
 function Header() {
+  const { t } = useTranslation();
   const { user, status } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef(null);
@@ -59,22 +66,23 @@ function Header() {
     }}>
       <div className="container header-inner">
         <Brand />
+        <AccessibilityTools />
         <button ref={menuButton} className="menu-button button button-outline" type="button" aria-expanded={menuOpen}
           aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}>
           {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
-          {menuOpen ? 'Close menu' : 'Menu'}
+          {menuOpen ? t("Close menu") : t("Menu")}
         </button>
         <div className={menuOpen ? 'site-menu is-open' : 'site-menu'} id="site-menu">
-          <nav aria-label="Main navigation">
-            {links.map(([label, to]) => <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>)}
+          <nav aria-label={t("Main navigation")}>
+            {links.map(([label, to]) => <NavLink key={to} to={to} end={to === '/'}>{t(label)}</NavLink>)}
           </nav>
           {status !== 'loading' && <div className="header-actions">
             {user ? <>
-              <Link className="button button-primary" to={dashboardPath(user.role)}>Dashboard</Link>
+              <Link className="button button-primary" to={dashboardPath(user.role)}>{t("Dashboard")}</Link>
               {!pathname.endsWith('/dashboard') && <LogoutButton />}
             </> : <>
-              <Link className="button button-quiet" to="/login">Log in</Link>
-              <Link className="button button-primary" to="/register">Get Started</Link>
+              <Link className="button button-quiet" to="/login">{t("Log in")}</Link>
+              <Link className="button button-primary" to="/register">{t("Get Started")}</Link>
             </>}
           </div>}
         </div>
@@ -84,25 +92,27 @@ function Header() {
 }
 
 function Footer() {
+  const { t } = useTranslation();
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
-        <div><Brand /><p>Employment discovery with workplace accessibility in view.</p></div>
-        <nav aria-label="Explore">
-          <strong>Explore</strong>
-          <Link to="/jobs">Find jobs</Link><Link to="/employers">For employers</Link><Link to="/ngos">For NGOs</Link>
+        <div><Brand /><p>{t("Employment discovery with workplace accessibility in view.")}</p></div>
+        <nav aria-label={t("Explore")}>
+          <strong>{t("Explore")}</strong>
+          <Link to="/jobs">{t("Find jobs")}</Link><Link to="/employers">{t("For employers")}</Link><Link to="/ngos">{t("For NGOs")}</Link>
         </nav>
-        <nav aria-label="Project information">
-          <strong>Project information</strong>
-          <Link to="/about">About InclusiveJobs</Link><Link to="/contact">Support guidance</Link><Link to="/privacy">Privacy</Link>
+        <nav aria-label={t("Project information")}>
+          <strong>{t("Project information")}</strong>
+          <Link to="/about">{t("About InclusiveJobs")}</Link><Link to="/contact">{t("Support guidance")}</Link><Link to="/privacy">{t("Privacy")}</Link>
         </nav>
       </div>
-      <div className="container footer-note">InclusiveJobs · Talent Beyond Barriers</div>
+      <div className="container footer-note">{t("InclusiveJobs · Talent Beyond Barriers")}</div>
     </footer>
   );
 }
 
 export default function SiteLayout() {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const previousPath = useRef(pathname);
   useEffect(() => {
@@ -113,9 +123,11 @@ export default function SiteLayout() {
   }, [pathname]);
   return (
     <>
-      <a href="#main-content" className="skip-link">Skip to content</a>
+      <a href="#main-content" className="skip-link">{t("Skip to content")}</a>
       <Header />
-      <main className="site-main" id="main-content" tabIndex={-1}><Outlet /></main>
+      <main className="site-main" id="main-content" tabIndex={-1}>
+        <Suspense fallback={<div className="container section"><Status kind="loading" /></div>}><Outlet /></Suspense>
+      </main>
       <Footer />
     </>
   );

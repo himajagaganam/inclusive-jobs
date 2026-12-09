@@ -1,12 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcrypt';
-import { databasePool, query } from '../config/db.js';
+import { query, transaction } from '../config/db.js';
 
 const safeFields = `
   u.id, u.email, u.role, u.account_status AS "accountStatus",
   COALESCE(u.full_name, p.display_name) AS "fullName",
   CASE WHEN o.id IS NOT NULL THEN json_build_object(
-    'id', o.id, 'name', o.name, 'verificationStatus', o.verification_status
+    'id', o.id, 'name', o.name, 'verificationStatus', o.verification_status, 'providerType', o.provider_type
   ) END AS organization
 `;
 const fromUsers = `
@@ -14,21 +14,6 @@ const fromUsers = `
   LEFT JOIN inclusive_jobs.seeker_profiles AS p ON p.user_id = u.id
   LEFT JOIN inclusive_jobs.organizations AS o ON o.owner_user_id = u.id
 `;
-
-async function transaction(work) {
-  const client = await databasePool().connect();
-  try {
-    await client.query('BEGIN');
-    const result = await work(client.query.bind(client));
-    await client.query('COMMIT');
-    return result;
-  } catch (error) {
-    await client.query('ROLLBACK').catch(() => {});
-    throw error;
-  } finally {
-    client.release();
-  }
-}
 
 export function createAuthService(database = { query, transaction }) {
   let dummyHash;
@@ -38,7 +23,7 @@ export function createAuthService(database = { query, transaction }) {
     return rows[0];
   }
 
-  async function register({ fullName, email, password, role, organizationName }) {
+  async function register({ fullName, email, password, role, organizationName, providerType, privateContactEmail, providerCity, providerDescription }) {
     const hash = await bcrypt.hash(password, 12);
     return database.transaction(async (runQuery) => {
       const { rows: [user] } = await runQuery(`
@@ -57,9 +42,9 @@ export function createAuthService(database = { query, transaction }) {
       } else {
         const slug = `org-${randomBytes(16).toString('hex')}`;
         await runQuery(`
-          INSERT INTO inclusive_jobs.organizations (owner_user_id, owner_role, name, slug)
-          VALUES ($1, $2, $3, $4)
-        `, [user.id, role, organizationName, slug]);
+          INSERT INTO inclusive_jobs.organizations (owner_user_id, owner_role, name, slug, provider_type, private_contact_email, city, description)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        `, [user.id, role, organizationName, slug, providerType, privateContactEmail, providerCity, providerDescription]);
       }
 
       return findUser(user.id, runQuery);

@@ -1,9 +1,14 @@
 import { Router } from 'express';
-import { getJob, listJobs } from '../controllers/jobs.js';
+import { createJobControllers } from '../controllers/jobs.js';
 
-const jobsRouter = Router();
-
-jobsRouter.get('/', listJobs);
-jobsRouter.get('/:id', getJob);
-
-export default jobsRouter;
+export default function createJobsRouter(service) {
+  const router = Router();
+  const { listJobs, getJob } = createJobControllers(service);
+  router.use((_request, response, next) => {
+    response.set('Cache-Control', 'no-cache');
+    next();
+  });
+  router.get('/', listJobs);
+  router.get('/:id', getJob);
+  return router;
+}

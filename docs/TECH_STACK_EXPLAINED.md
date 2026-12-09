@@ -21,3 +21,7 @@ Stage 2 defines a PostgreSQL schema for Neon. The pg package pools connections a
 - `helmet` sets security-related HTTP headers.
 - `express-rate-limit` throttles repeated authentication attempts.
 - `bcrypt`, already installed for development seeding, salts and hashes new passwords and verifies login attempts.
+
+## Stage 4.1
+
+i18next and react-i18next resolve interface phrases by language. CSS custom properties drive themes, typography and motion. The browser Web Speech API can recognize speech or read text where available. These adapters require no application audio storage or paid translation dependency.

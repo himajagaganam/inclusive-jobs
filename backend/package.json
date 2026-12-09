@@ -10,7 +10,10 @@
     "db:seed": "node --env-file-if-exists=.env scripts/database.js seed",
     "db:check": "node --env-file-if-exists=.env scripts/database.js check",
     "db:test": "node --env-file-if-exists=.env --test scripts/database.integration.js",
-    "auth:test": "node --env-file-if-exists=.env --test scripts/auth.integration.js"
+    "auth:test": "node --env-file-if-exists=.env --test scripts/auth.integration.js",
+    "admin:create": "node --env-file-if-exists=.env scripts/create-admin.js",
+    "marketplace:test": "node --env-file-if-exists=.env --test scripts/marketplace.integration.js",
+    "recruitment:test": "node --env-file-if-exists=.env --test scripts/recruitment.integration.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

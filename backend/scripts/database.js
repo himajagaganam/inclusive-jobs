@@ -15,13 +15,20 @@ const fixtures = [
   ['stillwater-support@example.invalid', 'employer'],
   ['candidate-a@example.invalid', 'seeker'],
   ['candidate-b@example.invalid', 'seeker'],
+  ...['clear-dawn', 'mango-leaf', 'open-stage', 'everyday-shelf', 'copper-thread', 'handmade-circle', 'learning-lane', 'route-and-river', 'daylight-care', 'wordbridge']
+    .map(slug => [`${slug}@example.invalid`, 'employer']),
 ];
+const recruitmentTables = ['application_interviews', 'assistance_consents', 'assistance_suggestions', 'recruitment_reports'];
 
 class CommandError extends Error {}
 
 const migrationFiles = [
   ['001', '../../database/schema.sql'],
   ['002', '../../database/migrations/002_user_full_name.sql'],
+  ['003', '../../database/migrations/003_universal_marketplace.sql'],
+  ['004', '../../database/migrations/004_dynamic_marketplace.sql'],
+  ['005', '../../database/migrations/005_saved_job_title_snapshot.sql'],
+  ['006', '../../database/migrations/006_recruitment.sql'],
 ];
 
 async function verifyTarget(client, expectedDatabase) {
@@ -49,8 +56,13 @@ async function verifyTarget(client, expectedDatabase) {
   `);
   const names = rows.map(row => row.name);
   const tracked = names.includes('schema_migrations');
-  if (rows.some(row => row.schema !== 'inclusive_jobs' || row.kind !== 'r' || !tableNames.includes(row.name))
-      || (target.schema_exists && (!tracked || names.length !== tableNames.length))) {
+  const expected = new Set(tableNames);
+  if (tracked && rows.some(row => row.schema === 'inclusive_jobs' && row.name === 'schema_migrations' && row.kind === 'r')) {
+    const { rows: versions } = await client.query("SELECT version FROM inclusive_jobs.schema_migrations WHERE version = '006'");
+    if (versions.length) recruitmentTables.forEach(name => expected.add(name));
+  }
+  if (rows.some(row => row.schema !== 'inclusive_jobs' || row.kind !== 'r' || !expected.has(row.name))
+      || (target.schema_exists && (!tracked || names.length !== expected.size))) {
     throw new CommandError('Unexpected or conflicting database tables found. No changes were applied.');
   }
   return tracked;
@@ -126,6 +138,8 @@ async function runWrite(action) {
       }
       const seed = await readFile(new URL('../../database/seed.sql', import.meta.url), 'utf8');
       await client.query(seed);
+      const marketplace = await readFile(new URL('../../database/marketplace-seed.sql', import.meta.url), 'utf8');
+      await client.query(marketplace);
     }
     await client.query('COMMIT');
     if (action === 'seed') {

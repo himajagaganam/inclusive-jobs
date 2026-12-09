@@ -4,8 +4,16 @@ const publishedJobs = `
   SELECT j.id, j.title, j.description, j.location, j.work_mode, j.employment_type,
          j.min_years_experience, j.salary_min, j.salary_max, j.salary_currency,
          j.published_at,
+         j.category, j.custom_category, j.education_level, j.qualifications, j.responsibilities,
+         j.vacancies, j.application_deadline, j.salary_frequency, j.training_available,
+         j.work_schedule, j.content_language, j.is_demo, j.accommodation_available,
+         CASE
+           WHEN j.application_deadline <= now() THEN 'expired'
+           WHEN j.vacancies = 0 THEN 'filled'
+           ELSE 'open'
+         END AS availability,
          json_build_object('id', o.id, 'name', o.name,
-                           'verification_status', o.verification_status) AS organization,
+                           'verification_status', o.verification_status, 'provider_type', o.provider_type) AS organization,
          ARRAY(
            SELECT s.name FROM inclusive_jobs.job_skills AS js
            JOIN inclusive_jobs.skills AS s ON s.id = js.skill_id
@@ -19,15 +27,18 @@ const publishedJobs = `
          ), '[]'::json) AS accessibility_features
   FROM inclusive_jobs.jobs AS j
   JOIN inclusive_jobs.organizations AS o ON o.id = j.organization_id
-  WHERE j.publication_status = 'published'
+  JOIN inclusive_jobs.users AS owner ON owner.id = o.owner_user_id
+  WHERE j.publication_status = 'published' AND j.moderation_status = 'visible' AND j.published_at <= now()
+    AND (j.is_demo OR (o.verification_status = 'verified' AND owner.account_status = 'active'))
+    AND (j.is_demo OR (j.vacancies > 0 AND j.application_deadline > now()))
 `;
 
-export async function listPublishedJobs() {
-  const result = await query(`${publishedJobs} ORDER BY j.published_at DESC, j.id DESC`);
+export async function listPublishedJobs(runQuery = query) {
+  const result = await runQuery(`${publishedJobs} ORDER BY j.published_at DESC, j.id DESC`);
   return result.rows;
 }
 
-export async function findPublishedJob(id) {
-  const result = await query(`${publishedJobs} AND j.id = $1`, [id]);
+export async function findPublishedJob(id, runQuery = query) {
+  const result = await runQuery(`${publishedJobs} AND j.id = $1`, [id]);
   return result.rows[0];
 }

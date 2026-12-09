@@ -24,7 +24,7 @@ test('authentication against an isolated PostgreSQL schema', async (suite) => {
   try {
     await client.query('BEGIN');
     await client.query(`CREATE SCHEMA ${schema}`);
-    for (const file of ['schema.sql', 'migrations/002_user_full_name.sql']) {
+    for (const file of ['schema.sql', 'migrations/002_user_full_name.sql', 'migrations/003_universal_marketplace.sql', 'migrations/004_dynamic_marketplace.sql']) {
       const sql = await readFile(new URL(`../../database/${file}`, import.meta.url), 'utf8');
       await client.query(sql.replaceAll('inclusive_jobs.', `${schema}.`));
     }
@@ -70,7 +70,7 @@ test('authentication against an isolated PostgreSQL schema', async (suite) => {
     function assertPrivateFieldsExcluded(user) {
       assert.deepEqual(Object.keys(user).sort(), ['accountStatus', 'email', 'fullName', 'id', 'organization', 'role']);
       if (user.organization) {
-        assert.deepEqual(Object.keys(user.organization).sort(), ['id', 'name', 'verificationStatus']);
+        assert.deepEqual(Object.keys(user.organization).sort(), ['id', 'name', 'providerType', 'verificationStatus']);
       }
     }
 
@@ -96,11 +96,29 @@ test('authentication against an isolated PostgreSQL schema', async (suite) => {
         } else {
           assert.equal(user.organization.verificationStatus, 'unverified');
           assert.equal(user.organization.name, fields.organizationName);
+          assert.equal(user.organization.providerType, role === 'ngo' ? 'ngo' : 'company');
         }
         assertPrivateFieldsExcluded(user);
         accounts[role] = { user, cookie: response.header.split(';', 1)[0] };
       });
     }
+
+    await suite.test('registers household providers without a company name and keeps contact data private', async () => {
+      const response = await request('/auth/register', { body: {
+        fullName: 'Isolated Household Owner', email: 'household@example.invalid', password,
+        role: 'employer', providerType: 'household', privateContactEmail: 'private-contact@example.invalid',
+      } });
+      assert.equal(response.status, 201);
+      assert.equal(response.data.user.organization.name, 'Household');
+      assert.equal(response.data.user.organization.providerType, 'household');
+      assert.equal(response.data.user.organization.verificationStatus, 'unverified');
+      assertPrivateFieldsExcluded(response.data.user);
+      const { rows: [provider] } = await isolatedQuery(
+        'SELECT private_contact_email FROM inclusive_jobs.organizations WHERE id = $1',
+        [response.data.user.organization.id],
+      );
+      assert.equal(provider.private_contact_email, 'private-contact@example.invalid');
+    });
 
     await suite.test('rejects duplicate normalized emails', async () => {
       const duplicate = await request('/auth/register', { body: { ...seeker, email: 'SEEKER@EXAMPLE.INVALID' } });

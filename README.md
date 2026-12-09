@@ -54,3 +54,34 @@ Open `/` for the public homepage, `/jobs` to search and filter live PostgreSQL l
 - [Design system](docs/UI_DESIGN_SYSTEM.md)
 - [Accessibility foundation](docs/ACCESSIBILITY.md)
 - [Image and icon sources](docs/ASSETS.md)
+
+## Stage 4.1 universal marketplace
+
+Browse a 14-category job marketplace with education, experience, workplace accessibility and open-vacancy filters. Provider registration supports individuals and households as well as organizations. Use the header controls to switch between English, Telugu and Hindi, or adjust accessibility preferences.
+
+Existing development databases require migration 003 before running the expanded fictional seed. Use the guarded `npm run db:migrate` and opted-in `npm run db:seed` commands described above. Run `npm run test:frontend` for localization resource and voice capability tests.
+
+- [Product vision](docs/PRODUCT_VISION.md)
+- [Feature roadmap](docs/FEATURE_ROADMAP.md)
+- [Localization](docs/LOCALIZATION.md)
+- [Voice assistance](docs/VOICE_ASSISTANT.md)
+
+## Stage 5 dynamic marketplace
+
+Apply migrations 004 and 005 with the guarded `npm run db:migrate` command, then start the development servers with `npm run dev`. Employer and NGO dashboards let owners create, preview, edit and manage jobs. A verified provider can submit a draft. An administrator must approve the listing before a separate seeker sees it on `/jobs`. Seekers can update a private profile and save or remove jobs.
+
+To bootstrap a development administrator, confirm the target database as documented above, set `INCLUSIVE_JOBS_CREATE_ADMIN=true`, and supply `ADMIN_DISPLAY_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` privately in the invoking shell environment. Run `npm run admin:create`. The command refuses production mode and leaves any existing account unchanged. Remove the temporary password and opt-in variables from the shell afterward. Public registration continues to prohibit the administrator role.
+
+Run `npm run marketplace:test` for the provider → admin → seeker lifecycle on a rollback-only PostgreSQL schema. See [job lifecycle](docs/JOB_LIFECYCLE.md) for the exact transitions and public visibility rules.
+
+## Stage 6 recruitment
+
+Run the guarded migration command to apply migration 006. Existing approved jobs and Stage 5 dashboards continue to operate. A live job needs a verified provider, listing approval, a future deadline, and remaining vacancies. Use the seeker application preview and provider recruitment dashboard to conduct recruitment.
+
+Run `npm run recruitment:test` to verify ownership, accommodation sharing, consent revocation, and concurrent acceptance of the final vacancy in a temporary PostgreSQL schema.
+
+- [User guide](docs/USER_GUIDE.md)
+- [Application workflow and vacancy accounting](docs/APPLICATION_WORKFLOW.md)
+- [Recruitment guide](docs/RECRUITMENT_GUIDE.md)
+- [Accommodation requests](docs/ACCOMMODATIONS.md)
+- [NGO assistance](docs/NGO_ASSISTANCE.md)

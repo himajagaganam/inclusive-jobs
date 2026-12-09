@@ -17,7 +17,11 @@
     "db:seed": "npm run db:seed --workspace backend",
     "db:check": "npm run db:check --workspace backend",
     "db:test": "npm run db:test --workspace backend",
-    "auth:test": "npm run auth:test --workspace backend"
+    "auth:test": "npm run auth:test --workspace backend",
+    "test:frontend": "npm test --workspace frontend",
+    "admin:create": "npm run admin:create --workspace backend",
+    "marketplace:test": "npm run marketplace:test --workspace backend",
+    "recruitment:test": "npm run recruitment:test --workspace backend"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

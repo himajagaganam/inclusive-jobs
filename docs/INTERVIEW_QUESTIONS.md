@@ -51,3 +51,25 @@
 **Why show a text status for accessibility features?** It conveys the recorded status without relying on color or interpreting unknown as unavailable.
 
 **How are frontend and backend role checks different?** React controls dashboard navigation. Express checks the active account and authorizes protected requests independently.
+
+## Stage 4.1
+
+**Why keep the employer role when adding households and individuals?** Authorization describes what an account can do. Provider type describes who is offering the job. Keeping them separate avoids duplicating permission rules.
+
+**Why compute availability at read time?** A deadline can pass without a database write. PostgreSQL compares it with the current time and also checks known vacancy counts.
+
+**How does the product handle an unavailable translation?** It labels the language fallback and preserves the source listing. This avoids misrepresenting employer content.
+
+**Can voice search submit a form?** The demo only fills an editable search field after a deliberate start action. The person reviews the transcript and triggers search separately.
+
+**What belongs in browser accessibility storage?** Theme, typography, language and interaction preferences. Disability diagnoses, contact details and audio are outside that storage.
+
+## Stage 6
+
+**Why save an application snapshot?** It preserves the exact information the candidate confirmed sharing even if the candidate edits the main profile later.
+
+**How is accepting the last vacancy safe?** Each acceptance locks the application and job records, checks eligibility, changes the remaining vacancy count, and records the accepted offer in one transaction.
+
+**How does consent revocation work?** Every new NGO profile access or suggestion checks the current consent and verified owner. Revocation blocks later requests without deleting the audit history.
+
+**Why use structured notification types?** The database stores what happened and the relevant reference. The UI renders a translated message in the reader's chosen language.

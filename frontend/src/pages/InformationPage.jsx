@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 import usePageTitle from '../hooks/usePageTitle.js';
@@ -19,7 +20,7 @@ const pages = {
     sections: [
       ['Describe the work clearly', 'Separate required skills from preferences, and describe work arrangements and experience expectations in plain language.'],
       ['Share specific accessibility details', 'Confirm features you can verify, such as step-free access, flexible hours or assistive technology. Mark details you cannot verify as unknown.'],
-      ['Get started', 'You can create an employer account today. Organizations start unverified. Job publishing and recruitment tools are planned for a later stage.'],
+      ['Get started', 'Once your provider profile is approved, submit drafts for listing review.'],
     ],
     links: [['/register?role=employer', 'Create an employer account'], ['/jobs', 'See example listings']],
   },
@@ -29,7 +30,7 @@ const pages = {
     sections: [
       ['Explore roles together', 'Use skill, location and accessibility filters to find example listings that fit the needs and interests of the people you support.'],
       ['Respect individual choices', 'Let each person decide whether to share disability-related information and which roles they want to explore.'],
-      ['Create an organization account', 'NGO registration is available. Referral, placement tracking and shared recruitment workflows are future work.'],
+      ['Create an organization account', 'Use your dashboard to create jobs, track review, and manage published listings.'],
     ],
     links: [['/register?role=ngo', 'Create an NGO account'], ['/jobs', 'Find jobs']],
   },
@@ -56,16 +57,17 @@ const pages = {
 };
 
 export default function InformationPage({ page }) {
+  const { t } = useTranslation();
   const { title, intro, sections, links } = pages[page];
-  usePageTitle(title);
+  usePageTitle(t(title));
   return (
     <>
-      <header className="page-intro"><div className="container"><h1>{title}</h1><p>{intro}</p></div></header>
+      <header className="page-intro"><div className="container"><h1>{t(title)}</h1><p>{t(intro)}</p></div></header>
       <div className="container section">
         <div className="prose-panel">
-          {sections.map(([heading, description]) => <section key={heading}><h2>{heading}</h2><p>{description}</p></section>)}
+          {sections.map(([heading, description]) => <section key={heading}><h2>{t(heading)}</h2><p>{t(description)}</p></section>)}
           <div className="button-row">{links.map(([to, label], index) => (
-            <Link className={`button ${index ? 'button-outline' : 'button-primary'}`} key={to} to={to}>{label}<ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link className={`button ${index ? 'button-outline' : 'button-primary'}`} key={to} to={to}>{t(label)}<ArrowRight size={16} aria-hidden="true" /></Link>
           ))}</div>
         </div>
       </div>

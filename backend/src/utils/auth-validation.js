@@ -1,3 +1,5 @@
+import { providerTypes } from '../../../shared/marketplace.mjs';
+
 export const roles = ['seeker', 'employer', 'ngo', 'admin'];
 const publicRoles = roles.filter(role => role !== 'admin');
 const control = /[\u0000-\u001f\u007f]/u;
@@ -28,7 +30,8 @@ function acceptsKeys(body, keys) {
 }
 
 export function validateRegistration(body) {
-  if (!acceptsKeys(body, ['fullName', 'email', 'password', 'role', 'organizationName'])) {
+  const providerFields = ['organizationName', 'providerType', 'privateContactEmail', 'providerCity', 'providerDescription'];
+  if (!acceptsKeys(body, ['fullName', 'email', 'password', 'role', ...providerFields])) {
     return { error: 'Invalid registration fields.' };
   }
   const { password, role } = body;
@@ -41,10 +44,33 @@ export function validateRegistration(body) {
     return { error: 'Use at least 12 characters, at most 72 UTF-8 bytes, with a letter and a number or symbol.' };
   }
   if (!publicRoles.includes(role)) return { error: 'Select seeker, employer, or NGO.' };
+  if (role === 'seeker') {
+    if (providerFields.some(key => body[key] !== undefined)) {
+      return { error: 'Provider fields are only for job providers and NGOs.' };
+    }
+    return { value: { fullName, email, password, role } };
+  }
+
+  const providerType = body.providerType ?? (role === 'ngo' ? 'ngo' : 'company');
+  if (!Object.hasOwn(providerTypes, providerType) || (role === 'ngo') !== (providerType === 'ngo')) {
+    return { error: 'Select a valid job provider type.' };
+  }
+  const optionalName = ['individual', 'household', 'freelance_client'].includes(providerType);
   const organizationName = cleanText(body.organizationName, 160);
-  if (role !== 'seeker' && !organizationName) return { error: 'Enter an organization name of up to 160 characters.' };
-  if (role === 'seeker' && body.organizationName !== undefined) return { error: 'Organization name is only for employers and NGOs.' };
-  return { value: { fullName, email, password, role, organizationName } };
+  const emptyName = body.organizationName === undefined || body.organizationName === '';
+  if (!organizationName && (!optionalName || !emptyName)) {
+    return { error: 'Enter a provider display name of up to 160 characters.' };
+  }
+  const emptyContact = body.privateContactEmail === undefined || body.privateContactEmail === '';
+  const privateContactEmail = emptyContact ? null : normalizeEmail(body.privateContactEmail);
+  if (!emptyContact && !privateContactEmail) return { error: 'Enter a valid private contact email.' };
+  const providerCity = cleanText(body.providerCity, 100) ?? null;
+  const providerDescription = cleanText(body.providerDescription, 1200) ?? null;
+  if ((body.providerCity != null && body.providerCity !== '' && !providerCity)
+    || (body.providerDescription != null && body.providerDescription !== '' && !providerDescription)) {
+    return { error: 'Check the provider city and description.' };
+  }
+  return { value: { fullName, email, password, role, organizationName: organizationName ?? providerTypes[providerType], providerType, privateContactEmail, providerCity, providerDescription } };
 }
 
 export function validateLogin(body) {
