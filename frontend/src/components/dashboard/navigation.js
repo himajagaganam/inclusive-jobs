@@ -12,7 +12,8 @@ export const providerNav = [
 ];
 
 export const seekerNav = [
-  ['Discover jobs', '/jobs'], ['Saved jobs', 'saved'], ['Profile', 'profile'],
+  ['Résumé builder','/seeker/resume-builder'], ['Discover jobs', '/jobs'], ['Saved jobs', 'saved'], ['Profile', 'profile'],
   ['Notifications', 'notifications'],
+  ['WhatsApp notifications', 'whatsapp'],
   ['My applications', 'applications'], ['NGO assistance', 'assistance'],
 ];

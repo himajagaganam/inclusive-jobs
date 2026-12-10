@@ -40,7 +40,8 @@ export async function recruitmentFixture(port = 0, origin = 'http://127.0.0.1:51
       await run(`CREATE SCHEMA ${schema}`);
       for (const file of [
         'schema.sql','migrations/002_user_full_name.sql','migrations/003_universal_marketplace.sql',
-        'migrations/004_dynamic_marketplace.sql','migrations/005_saved_job_title_snapshot.sql','migrations/006_recruitment.sql','migrations/007_whatsapp_messaging.sql',
+        'migrations/004_dynamic_marketplace.sql','migrations/005_saved_job_title_snapshot.sql','migrations/006_recruitment.sql','migrations/007_whatsapp_messaging.sql','migrations/008_resume_drafts.sql',
+        'migrations/009_whatsapp_notifications.sql',
       ]) {
         const sql = await readFile(new URL(`../../../database/${file}`, import.meta.url),'utf8');
         await scoped(run)(sql);

@@ -11,7 +11,8 @@ function active(app) {
 }
 
 async function cancelInterview(run, id) {
-  await run("UPDATE inclusive_jobs.application_interviews SET status='cancelled',reschedule_message=NULL,updated_at=now() WHERE application_id=$1 AND status='scheduled' AND starts_at>now()", [id]);
+  const {rowCount}=await run("UPDATE inclusive_jobs.application_interviews SET status='cancelled',reschedule_message=NULL,updated_at=now() WHERE application_id=$1 AND status='scheduled' AND starts_at>now()", [id]);
+  return rowCount>0;
 }
 
 export function createRecruitmentService(db = { query, transaction }) {
@@ -57,7 +58,9 @@ export function createRecruitmentService(db = { query, transaction }) {
       if (status === 'offered') await liveApplicationJob(run, application.job_id, true);
       await run(`UPDATE inclusive_jobs.applications SET status=$2,
         offer_terms=COALESCE($3,offer_terms),updated_at=now() WHERE id=$1`, [id,status,terms]);
-      if (status === 'rejected') await cancelInterview(run, id);
+      if (status === 'rejected' && await cancelInterview(run,id)) {
+        await notification(run,application.seeker_id,'interview_updated',{applicationId:id,change:'interview_cancelled'});
+      }
       await recordStatus(run, actor.id, id, status);
       const event = { offered:'offer_received', selected:'application_selected', rejected:'application_rejected' }[status] ?? 'application_updated';
       await notification(run, application.seeker_id, event, { applicationId: id, status });
@@ -72,7 +75,9 @@ export function createRecruitmentService(db = { query, transaction }) {
       const application = await accessApplication(run, actor, id, true);
       active(application);
       await run("UPDATE inclusive_jobs.applications SET status='withdrawn', withdrawal_note=$2, withdrawn_at=now(), updated_at=now() WHERE id=$1", [id,note]);
-      await cancelInterview(run,id);
+      if (await cancelInterview(run,id)) {
+        await notification(run,actor.id,'interview_updated',{applicationId:id,change:'interview_cancelled'});
+      }
       await recordStatus(run, actor.id, id, 'withdrawn', 'application_withdrawn');
       await notification(run, application.provider_user_id, 'application_withdrawn', { applicationId: id });
     });
@@ -96,6 +101,7 @@ export function createRecruitmentService(db = { query, transaction }) {
       await run('UPDATE inclusive_jobs.applications SET status=$2,offer_response_at=now(),updated_at=now() WHERE id=$1', [id,status]);
       await recordStatus(run, actor.id, id, status, 'offer_responded');
       await notification(run, application.provider_user_id, 'offer_responded', { applicationId:id,status });
+      if (accepted) await notification(run, actor.id, 'offer_accepted', { applicationId:id });
     });
   }
 
@@ -138,7 +144,8 @@ export function createRecruitmentService(db = { query, transaction }) {
       const status = cancel ? 'shortlisted' : 'interview_scheduled';
       await run('UPDATE inclusive_jobs.applications SET status=$2,updated_at=now() WHERE id=$1', [id,status]);
       await recordStatus(run, actor.id, id, status, 'interview_updated');
-      await notification(run, application.seeker_id, 'interview_updated', { applicationId: id });
+      const change=cancel ? 'interview_cancelled' : mode==='update' ? 'interview_rescheduled' : 'interview_scheduled';
+      await notification(run, application.seeker_id, 'interview_updated', { applicationId:id,change });
     });
   }
 

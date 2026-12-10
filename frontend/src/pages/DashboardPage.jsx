@@ -16,6 +16,7 @@ const AssistanceDashboard = lazy(() => import('../components/dashboard/Assistanc
 const Notifications = lazy(() => import('../components/dashboard/Notifications.jsx'));
 const Recommendations = lazy(() => import('../components/dashboard/Recommendations.jsx'));
 const Analytics = lazy(() => import('../components/dashboard/Analytics.jsx'));
+const WhatsAppSettings = lazy(() => import('../components/dashboard/WhatsAppSettings.jsx'));
 
 export const roleLabels = { seeker: 'Job seeker', employer: 'Employer', ngo: 'NGO', admin: 'Administrator' };
 
@@ -35,7 +36,8 @@ export default function DashboardPage() {
   usePageTitle(title);
 
   let content;
-  if (view === 'analytics') content = <Analytics role={user.role} />;
+  if (view === 'whatsapp') content = <WhatsAppSettings />;
+  else if (view === 'analytics') content = <Analytics role={user.role} />;
   else if (view === 'recommendations') content = <Recommendations />;
   else if (view === 'notifications') content = <Notifications role={user.role} />;
   else if (['recruitment','applications','application'].includes(view)) content = <RecruitmentDashboard key={view} provider={isProvider}

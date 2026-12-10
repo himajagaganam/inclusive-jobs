@@ -33,6 +33,7 @@ export const recruitmentEvents = {
   application_selected: 'You were selected for a job.',
   application_rejected: 'An application was rejected.',
   offer_received: 'You received a job offer.',
+  offer_accepted: 'You accepted a job offer.',
   offer_responded: 'A candidate responded to an offer.',
   interview_updated: 'Interview details changed.',
   interview_reschedule: 'A candidate requested interview changes.',

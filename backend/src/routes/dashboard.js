@@ -52,6 +52,11 @@ export function createDashboardRouter(auth, service) {
 
   const seeker = Router();
   seeker.use(requireRoles('seeker'));
+  seeker.get('/resumes', respond(async request => ({resumes:await service.resumes.list(request.user.id)})));
+  seeker.post('/resumes', respond(async request => ({resume:await service.resumes.save(request.user.id,null,request.body)}),201));
+  seeker.get('/resumes/:id', respond(async request => ({resume:await service.resumes.get(request.user.id,id(request.params.id))})));
+  seeker.patch('/resumes/:id', respond(async request => ({resume:await service.resumes.save(request.user.id,id(request.params.id),request.body)})));
+  seeker.delete('/resumes/:id', respond(request => service.resumes.remove(request.user.id,id(request.params.id),request.body),204));
   seeker.get('/recommendations', respond(request => service.recommendations.list(request.user.id,
     pageValue(request.query.limit, 12, 1, 24), pageValue(request.query.offset, 0, 0, 10000))));
   seeker.get('/recommendations/:id/explanation', respond(request => service.recommendations.explanation(request.user.id, id(request.params.id))));

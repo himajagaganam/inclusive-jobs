@@ -74,6 +74,11 @@ export default function AssistantPanel({ close }) {
 
     const plan = commandPlan(command,{role:user?.role,path:route.pathname});
     if (plan.error) return respond(plan.error);
+    if (plan.resumeStep) {
+      close();
+      window.dispatchEvent(new CustomEvent('resume-step',{detail:plan.resumeStep}));
+      return;
+    }
     if (plan.path) { close(); navigate(plan.path); return; }
     setBusy(true);
     try {

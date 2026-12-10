@@ -5,6 +5,15 @@ const dashboards = { seeker:'/seeker/dashboard', employer:'/employer/dashboard',
 export function commandPlan(command, { role, path }) {
   const dashboard = Object.hasOwn(dashboards, role) ? dashboards[role] : null;
   const job = path.match(/^\/jobs\/([1-9][0-9]{0,9})\/?$/u)?.[1];
+  if (['resume','resumeSaved','resumeNext','resumeBack'].includes(command.intent)) {
+    if (!role) return {error:'Sign in to use this command.'};
+    if (role!=='seeker') return {error:'This command needs a job seeker account.'};
+    const resume = '/seeker/resume-builder';
+    if (command.intent==='resume' || command.intent==='resumeSaved') return {
+      path:resume+(command.intent==='resumeSaved' ? '?mode=saved' : ''),
+    };
+    return path===resume ? {resumeStep:command.intent==='resumeNext' ? 1 : -1} : {error:'Open the résumé builder first.'};
+  }
   if (command.intent === 'search') return { path:'/jobs?' + new URLSearchParams(command.params) };
   if (command.intent === 'home') return { path:'/' };
   if (['dashboard','notifications'].includes(command.intent)) return dashboard ?

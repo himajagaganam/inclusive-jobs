@@ -95,3 +95,9 @@ Stage 8 uses the existing PostgreSQL schema and indexes. Optional structured mat
 ## Stage 9 WhatsApp assistance
 
 Migration 007 adds whatsapp_sessions and whatsapp_deliveries, both with indexed expiry timestamps. Keys are keyed hashes. The preview does not write to these tables. Existing recruitment records and candidate identity remain separate from messaging.
+
+## Stage 10.1 résumé builder
+
+Migration 008 adds resume_drafts with seeker ownership, bounded JSON content, template and language fields, a version, and timestamps. The owner and recency index supports the saved list.
+
+Migration 009 adds whatsapp_preferences and whatsapp_outbox. The preferences table stores encrypted numbers, keyed lookup values, expiring verification challenges and consent. The outbox references the unique source in-app notification and the intended candidate and application. A separate worker claims committed rows.

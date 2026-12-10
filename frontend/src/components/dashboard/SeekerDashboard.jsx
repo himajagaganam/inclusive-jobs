@@ -31,6 +31,7 @@ function Profile({ value }) {
   </Field>;
   return <section className="card detail-card stage5-panel">
     <h2>{t('Profile')}</h2>
+    <Link className="button button-outline" to="?view=whatsapp">{t('WhatsApp notifications')}</Link>
     <p>{t('Your accessibility needs stay private. You do not need to enter a diagnosis, certificate, or resume.')}</p>
     <form onSubmit={submit} className="stage5-form">
       <fieldset><legend>{t('Your account')}</legend>
@@ -143,7 +144,7 @@ export default function SeekerDashboard({ view }) {
     <div className="card detail-card stage5-panel">
       <h2>{t('Discover jobs')}</h2>
       <p>{t('Explore jobs, update your profile, or save a listing for later.')}</p>
-      <div className="button-row"><Link className="button button-primary" to="/jobs">{t('Find jobs')}</Link>
+      <div className="button-row"><Link className="button button-primary" to="/seeker/resume-builder">{t('Résumé builder')}</Link><Link className="button button-outline" to="/jobs">{t('Find jobs')}</Link>
         <Link className="button button-outline" to="?view=profile">{t('Skills and interests')}</Link>
         <Link className="button button-outline" to="?view=recommendations">{t('Recommended for you')}</Link>
         <Link className="button button-outline" to="?view=saved">{t('Saved jobs')}</Link></div>

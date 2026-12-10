@@ -3,6 +3,7 @@ import { check } from '../utils/dashboard-validation.js';
 import { recruitmentEvents } from '../../../shared/recruitment.mjs';
 import { publicLocation } from './public-job-location.js';
 import { audit } from './dashboard-jobs.js';
+import { enqueueWhatsApp } from './whatsapp-outbox.js';
 
 export const providerRoles = ['employer', 'ngo'];
 export const finalStatuses = ['withdrawn','rejected','offer_accepted','offer_declined'];
@@ -76,8 +77,9 @@ export async function candidateSnapshot(run, seeker) {
 export const snapshotVersion = snapshot => createHash('sha256').update(JSON.stringify(snapshot)).digest('hex');
 
 export async function notification(run, user, type, params = {}) {
-  await run(`INSERT INTO inclusive_jobs.notifications (user_id,event_key,message,event_type,event_params)
-    VALUES ($1,$2,$3,$4,$5)`, [user, randomUUID(), recruitmentEvents[type], type, params]);
+  const {rows:[record]}=await run(`INSERT INTO inclusive_jobs.notifications (user_id,event_key,message,event_type,event_params)
+    VALUES ($1,$2,$3,$4,$5) RETURNING id`, [user, randomUUID(), recruitmentEvents[type], type, params]);
+  await enqueueWhatsApp(run,record.id,user,type,params);
 }
 
 export async function recordStatus(run, actor, application, status, action = 'application_updated') {

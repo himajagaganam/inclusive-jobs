@@ -109,3 +109,17 @@ Added the PostgreSQL pool, database health route, public jobs routes, a guarded 
 - Applied migration 007 to the confirmed Neon development database, confirmed it was tracked, and verified the repeat run made no changes. The job count remained 48. Repeat demo seeding was verified only in an isolated schema. Read-only plans did not justify adding indexes.
 - The isolated cross-account Edge journey and a separate end-to-end keyboard application both passed. Real 200% Edge tab zoom and 200% in-app text were verified separately. The final responsive sweep found no horizontal overflow on the seven sampled public routes at five widths. Eleven targeted axe scans returned zero violations.
 - Automated totals were 46 passed, zero failed and zero skipped. Production and full npm audits reported zero known vulnerabilities. Simulated speech and WhatsApp mock transport were verified. Live Render deployment, live Meta messaging, native-speaker review, physical speech and screen-reader testing remain pending.
+
+## 2026-12-10 — Stage 10.1 accessible résumé builder
+
+- Added a protected seven-step seeker wizard with private PostgreSQL drafts, reviewed profile import, three templates, an independent document language, and browser Print / Save as PDF. Tracked migration 008 on the confirmed Neon development database.
+- Edge verified keyboard-only creation, mobile reflow at 320 px with 200% text and high contrast, multilingual previews and confirmed deletion. Two targeted axe scans reported zero violations. Four A4 exports were visually inspected and checked for selectable English, Telugu and Hindi text, including a two-page résumé.
+- Retained the lazy-loaded route and locale dictionaries. Existing applications continue to work without résumé attachments. Resume sharing is deferred, and Stage 11 deployment is paused.
+- The automated suites reported 50 passed, zero failed and zero skipped after the development seed check was updated to allow additional legitimate accounts. Isolated ownership tests verified persistence after logout and rejected cross-account reads, edits and deletes.
+
+## 2026-12-10 — Stage 10.2 WhatsApp application notifications
+
+- Added phone ownership verification with an expiring inbound challenge, consent and categories, three documentable notification languages, update and unlink actions, and STOP handling. Full phone numbers remain encrypted and the settings API shows only the final four digits.
+- Recruitment now writes eligible notifications to a persistent outbox in the source transaction. A separate worker sends approved templates after commit, retries explicit rate-limit responses, and updates delivery state from signed webhooks. Mock transport acknowledgments alone did not mark a message delivered.
+- Migration 009 was applied and tracked on the confirmed Neon development database. Repeating it applied no changes. The isolated PostgreSQL workflow covered all requested recruitment events, correct recipients, disabled and unverified restrictions, language and category settings, rollback, deduplication, retry and permanent failure behavior.
+- Edge verified mock linking, explicit consent, saved preferences, disable and unlink, and the application route after sign-in. Axe reported zero violations in the targeted settings scan. The production build succeeded. Meta templates and live delivery remain unverified. Deployment remains paused.

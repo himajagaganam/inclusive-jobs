@@ -19,3 +19,11 @@ Use the language picker to switch between English, Telugu and Hindi. Use Job ass
 ## Stage 9 WhatsApp assistance
 
 Open WhatsApp preview, choose a language and look for a job using the menu or a typed command. Select a result number for details. Use the website links to sign in, apply, check your application status or get NGO assistance. The preview is a simulation with real job results.
+
+## Stage 10.1 résumé builder
+
+Open Résumé builder in your seeker dashboard to create a draft, review profile import, choose a template and print or save as PDF. See [Résumé builder](RESUME_BUILDER.md).
+
+## WhatsApp application notifications
+
+Open WhatsApp notifications from the seeker dashboard or profile to link and verify a number. Choose a language and categories, then confirm that you want alerts. Disable or unlink in the same panel, or reply STOP. [WhatsApp notification guide](WHATSAPP_NOTIFICATIONS.md)

@@ -1,5 +1,6 @@
 import { createAnalytics } from './analytics.js';
 import { createRecommendations } from './recommendations.js';
+import { createResumes } from './resumes.js';
 import { randomUUID } from 'node:crypto';
 import { query, transaction } from '../config/db.js';
 import { audit, providerJobs, requireOpening } from './dashboard-jobs.js';
@@ -173,5 +174,5 @@ export function createDashboardService(db = { query, transaction }) {
 
   const recommendations = createRecommendations(db, profile);
   const analytics = createAnalytics(db, recommendations);
-  return { recommendations, analytics, jobs, profile, saveProfile, saved, saveJob, changeProvider, adminOverview, verifyProvider, reviewJob, changeAccount, facilities };
+  return { resumes:createResumes(db), recommendations, analytics, jobs, profile, saveProfile, saved, saveJob, changeProvider, adminOverview, verifyProvider, reviewJob, changeAccount, facilities };
 }

@@ -2,7 +2,10 @@ import { Router, raw } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { query, transaction } from '../config/db.js';
 import { check } from '../utils/dashboard-validation.js';
-import { createCloudProcessor, createCloudTransport, parseMessages, verifySignature, verifyToken, whatsappConfig } from '../services/whatsapp-cloud.js';
+import { createCloudProcessor, createCloudTransport, parseMessages, parseReceipts, verifySignature, verifyToken, whatsappConfig } from '../services/whatsapp-cloud.js';
+import { recordWhatsAppReceipt } from '../services/whatsapp-outbox.js';
+import { createWhatsAppPreferences } from '../services/whatsapp-preferences.js';
+import { authenticate, requireRoles, requireTrustedOrigin } from '../middleware/auth.js';
 import { createConversation } from '../services/whatsapp-conversation.js';
 import { createMessagingJobs } from '../services/whatsapp-search.js';
 
@@ -20,7 +23,8 @@ export function createWhatsAppWebhook({db={query,transaction}, config=whatsappCo
   });
   const converseInTransaction = (run, previous, text, options) =>
     createConversation(createMessagingJobs(run),config.base)(previous,text,options);
-  const processMessages = createCloudProcessor(db,config,converseInTransaction,transport ?? createCloudTransport(config));
+  const preferences=createWhatsAppPreferences(db,config);
+  const processMessages = createCloudProcessor(db,config,converseInTransaction,transport ?? createCloudTransport(config),preferences.inbound);
   router.get('/',limiter(30),(request,response)=>{
     const { 'hub.mode':mode, 'hub.verify_token':token, 'hub.challenge':challenge } = request.query;
     if (mode!=='subscribe' || !verifyToken(token,config.verifyToken) || typeof challenge!=='string' || !/^\d{1,32}$/u.test(challenge))
@@ -32,9 +36,35 @@ export function createWhatsAppWebhook({db={query,transaction}, config=whatsappCo
     let payload;
     try { payload = JSON.parse(request.body.toString('utf8')); } catch { return response.sendStatus(400); }
     const messages = parseMessages(payload,config.phoneId);
-    if (messages.length>30) return response.sendStatus(413);
+    const receipts = config.notificationsEnabled ? parseReceipts(payload,config.phoneId) : [];
+    if (messages.length>30 || receipts.length>250) return response.sendStatus(413);
+    for (const receipt of receipts) await recordWhatsAppReceipt(db.query,receipt);
     const okay = await processMessages(messages);
     response.sendStatus(okay ? 200 : 502);
+  });
+  return router;
+}
+
+export function createWhatsAppSettings(auth,{db={query,transaction},config=whatsappConfig()}={}) {
+  const router=Router();
+  const settings=createWhatsAppPreferences(db,config);
+  router.use((_request,response,next)=>{response.set('Cache-Control','no-store');next();});
+  router.use(authenticate(auth),requireRoles('seeker'));
+  router.get('/',async (request,response)=>response.json(await settings.settings(request.user.id)));
+  router.post('/link',requireTrustedOrigin,rateLimit({
+    windowMs:60000,limit:5,keyGenerator:request=>String(request.user.id),standardHeaders:'draft-8',legacyHeaders:false,
+    message:{error:'Too many attempts. Please try again later.'},
+  }),async (request,response)=>{
+    response.json(await settings.link(request.user.id,request.body));
+  });
+  router.put('/',requireTrustedOrigin,async (request,response)=>{
+    await settings.update(request.user.id,request.body);
+    response.sendStatus(204);
+  });
+  router.delete('/',requireTrustedOrigin,async (request,response)=>{
+    check(request.body?.confirm===true,'Confirm that you want to unlink this number.');
+    await settings.unlink(request.user.id);
+    response.sendStatus(204);
   });
   return router;
 }

@@ -93,3 +93,11 @@ Missing sessions receive 401, wrong roles receive 403, invalid IDs or paging rec
 ## Stage 9 WhatsApp assistance
 
 GET /api/whatsapp/preview starts a simulation. POST /api/whatsapp/preview accepts a bounded text message and the previous preview cursor, and returns localized lines and eligible public links. It cannot send external messages. GET /api/webhooks/whatsapp verifies a Meta challenge. POST verifies raw bytes against the signature and processes supported inbound events. Disabled webhook routes return 404, incomplete configuration returns 503, bad verification tokens return 403 and invalid signatures return 401.
+
+## Stage 10.1 résumé builder
+
+The authenticated seeker API supports GET and POST /api/seeker/resumes and GET, PATCH and DELETE /api/seeker/resumes/:id. PATCH requires the current version, and DELETE requires confirm=true. Lists omit draft content. Another seeker receives 404 for a private draft.
+
+## WhatsApp application notifications
+
+The seeker-only routes are GET /api/seeker/whatsapp for settings and recent delivery status, POST /api/seeker/whatsapp/link for a one-time verification link, PUT /api/seeker/whatsapp for confirmed consent and preferences, and DELETE /api/seeker/whatsapp for confirmed unlinking. The signed WhatsApp webhook consumes verification messages and delivery receipts. Settings responses omit full phone numbers and provider message identifiers.

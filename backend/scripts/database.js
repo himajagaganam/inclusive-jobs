@@ -31,6 +31,8 @@ const migrationFiles = [
   ['005', '../../database/migrations/005_saved_job_title_snapshot.sql'],
   ['006', '../../database/migrations/006_recruitment.sql'],
   ['007', '../../database/migrations/007_whatsapp_messaging.sql'],
+  ['008', '../../database/migrations/008_resume_drafts.sql'],
+  ['009', '../../database/migrations/009_whatsapp_notifications.sql'],
 ];
 
 async function verifyTarget(client, expectedDatabase) {
@@ -60,9 +62,11 @@ async function verifyTarget(client, expectedDatabase) {
   const tracked = names.includes('schema_migrations');
   const expected = new Set(tableNames);
   if (tracked && rows.some(row => row.schema === 'inclusive_jobs' && row.name === 'schema_migrations' && row.kind === 'r')) {
-    const { rows: versions } = await client.query("SELECT version FROM inclusive_jobs.schema_migrations WHERE version IN ('006','007')");
+    const { rows: versions } = await client.query("SELECT version FROM inclusive_jobs.schema_migrations WHERE version IN ('006','007','008','009')");
     if (versions.some(row => row.version==='006')) recruitmentTables.forEach(name => expected.add(name));
     if (versions.some(row => row.version==='007')) messagingTables.forEach(name => expected.add(name));
+    if (versions.some(row => row.version==='008')) expected.add('resume_drafts');
+    if (versions.some(row => row.version==='009')) ['whatsapp_preferences','whatsapp_outbox'].forEach(name => expected.add(name));
   }
   if (rows.some(row => row.schema !== 'inclusive_jobs' || row.kind !== 'r' || !expected.has(row.name))
       || (target.schema_exists && (!tracked || names.length !== expected.size))) {

@@ -23,6 +23,10 @@ function load(locale) {
   return pending.get(locale);
 }
 
+export async function loadDocumentDictionary(locale) {
+  return (await load(locale)).translation;
+}
+
 async function start() {
   let locale = readLocale(globalThis.localStorage);
   let dictionary;

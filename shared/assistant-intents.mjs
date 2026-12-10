@@ -1,6 +1,10 @@
 import { localeRegistry, resolveLocale } from './locales.mjs';
 
 export const commands = {
+  resume: ['open resume builder|resume builder','రెజ్యూమే బిల్డర్ తెరవండి','रिज़्यूमे बिल्डर खोलें'],
+  resumeSaved: ['open saved resumes|my saved resumes','సేవ్ చేసిన రెజ్యూమేలు తెరవండి','सहेजे गए रिज़्यूमे खोलें'],
+  resumeNext: ['next resume step','తదుపరి రెజ్యూమే దశ','रिज़्यूमे का अगला चरण'],
+  resumeBack: ['previous resume step','మునుపటి రెజ్యూమే దశ','रिज़्यूमे का पिछला चरण'],
   recommendations: ['show recommended jobs|find jobs matching my skills|show jobs matching my preferences|open my job recommendations',
     'సిఫార్సు చేసిన ఉద్యోగాలు చూపించండి|నా నైపుణ్యాలకు సరిపోయే ఉద్యోగాలు వెతకండి|నా ప్రాధాన్యాలకు సరిపోయే ఉద్యోగాలు చూపించండి|నా ఉద్యోగ సిఫార్సులు తెరవండి',
     'सुझाई गई नौकरियाँ दिखाएँ|मेरे कौशल से मेल खाने वाली नौकरियाँ खोजें|मेरी पसंद की नौकरियाँ दिखाएँ|मेरी नौकरी की सिफारिशें खोलें'],

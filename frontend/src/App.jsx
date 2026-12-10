@@ -15,6 +15,7 @@ const JobDetailsPage = lazy(() => import('./pages/JobDetailsPage.jsx'));
 const ApplicationPage = lazy(() => import('./pages/ApplicationPage.jsx'));
 const AccessibilityPage = lazy(() => import('./pages/AccessibilityPage.jsx'));
 const WhatsAppPage = lazy(() => import('./pages/WhatsAppPage.jsx'));
+const ResumeBuilderPage = lazy(() => import('./pages/ResumeBuilderPage.jsx'));
 const roles = ['seeker', 'employer', 'ngo', 'admin'];
 
 function MissingPage({ unauthorized = false }) {
@@ -48,6 +49,7 @@ export default function App() {
           <Route path="/accessibility" element={<AccessibilityPage />} />
           <Route path="/jobs" element={<JobsPage />} />
           <Route path="/jobs/:id" element={<JobDetailsPage />} />
+          <Route path="/seeker/resume-builder" element={<AuthRoute role="seeker"><ResumeBuilderPage /></AuthRoute>} />
           <Route path="/jobs/:id/apply" element={<AuthRoute role="seeker"><ApplicationPage /></AuthRoute>} />
           {['about', 'employers', 'ngos', 'contact', 'privacy'].map(page => (
             <Route key={page} path={`/${page}`} element={<InformationPage page={page} />} />

@@ -50,3 +50,7 @@ matching.js calculates deterministic scores. recommendations.js supplies eligibl
 ## Stage 9 WhatsApp assistance
 
 The website assistant and messaging preview reuse shared intent recognition. The conversation service emits text and fixed-route links using the eligible-job queries. The Cloud route verifies original bytes before JSON parsing, processes state under a transaction, and delegates outbound delivery to a separate transport interface.
+
+## Stage 10.1 résumé builder
+
+The lazy-loaded seeker résumé route uses the existing authenticated dashboard API and deferred locale dictionaries. The shared document preview provides the semantic content used by browser printing. Draft persistence is independent from recruitment.
