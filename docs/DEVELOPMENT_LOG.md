@@ -123,3 +123,7 @@ Added the PostgreSQL pool, database health route, public jobs routes, a guarded 
 - Recruitment now writes eligible notifications to a persistent outbox in the source transaction. A separate worker sends approved templates after commit, retries explicit rate-limit responses, and updates delivery state from signed webhooks. Mock transport acknowledgments alone did not mark a message delivered.
 - Migration 009 was applied and tracked on the confirmed Neon development database. Repeating it applied no changes. The isolated PostgreSQL workflow covered all requested recruitment events, correct recipients, disabled and unverified restrictions, language and category settings, rollback, deduplication, retry and permanent failure behavior.
 - Edge verified mock linking, explicit consent, saved preferences, disable and unlink, and the application route after sign-in. Axe reported zero violations in the targeted settings scan. The production build succeeded. Meta templates and live delivery remain unverified. Deployment remains paused.
+
+## Stage 11 preparation
+
+Prepared Stage 11 repository documentation and the Free Render Blueprint, with WhatsApp disabled. Added explicit Neon hostname and database confirmation for guarded production maintenance. Reviewed local history for common credential patterns. No remote is configured, and public publication, provisioning and deployment await owner approval.

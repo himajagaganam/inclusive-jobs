@@ -54,3 +54,7 @@ The website assistant and messaging preview reuse shared intent recognition. The
 ## Stage 10.1 résumé builder
 
 The lazy-loaded seeker résumé route uses the existing authenticated dashboard API and deferred locale dictionaries. The shared document preview provides the semantic content used by browser printing. Draft persistence is independent from recruitment.
+
+## Stage 11 deployment preparation
+
+The private résumé module uses migration 008 and a lazy-loaded seeker page. The same semantic document renders in the preview and browser print. Migration 009 adds encrypted WhatsApp preferences and a committed delivery outbox. Recruitment writes the outbox with its in-app event, then a separate worker processes delivery. Production keeps the Cloud worker off while résumé creation, ordinary recruitment and the preview remain available.

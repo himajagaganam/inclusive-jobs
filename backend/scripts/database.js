@@ -1,3 +1,4 @@
+import { maintenanceTarget } from './support/maintenance-target.js';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { closeDatabase, databasePool, query } from '../src/config/db.js';
@@ -44,7 +45,7 @@ async function verifyTarget(client, expectedDatabase) {
            to_regnamespace('inclusive_jobs') IS NOT NULL AS schema_exists
   `);
   if (!expectedDatabase || expectedDatabase !== target.name) {
-    throw new CommandError('Confirm the dedicated development database with INCLUSIVE_JOBS_DEV_DATABASE.');
+    throw new CommandError('The connected database name did not match the confirmation.');
   }
 
   const { rows } = await client.query(`
@@ -76,13 +77,10 @@ async function verifyTarget(client, expectedDatabase) {
 }
 
 async function runWrite(action) {
-  if (process.env.NODE_ENV === 'production') {
-    throw new CommandError('These database commands require a dedicated development database.');
-  }
-  const expectedDatabase = process.env.INCLUSIVE_JOBS_DEV_DATABASE;
-  if (!expectedDatabase) {
-    throw new CommandError('Set INCLUSIVE_JOBS_DEV_DATABASE after confirming the Neon development branch and database.');
-  }
+  let target;
+  try { target = maintenanceTarget(); }
+  catch (error) { throw new CommandError(error.message); }
+  const expectedDatabase = target.name;
   const migrations = await Promise.all(migrationFiles.map(async ([version, file]) => {
     const sql = await readFile(new URL(file, import.meta.url), 'utf8');
     const checksum = createHash('sha256').update(sql.replaceAll('\r\n', '\n')).digest('hex');
@@ -126,6 +124,14 @@ async function runWrite(action) {
 
     if (action === 'seed') {
       if (pending.length) throw new CommandError('Run the database migrations before demo seeding.');
+      if (target.production) {
+        if (process.env.INCLUSIVE_JOBS_SEED_PRODUCTION_DEMO !== 'true') {
+          throw new CommandError('Explicit approval is required to seed a production demonstration.');
+        }
+        await client.query('LOCK TABLE inclusive_jobs.users IN SHARE ROW EXCLUSIVE MODE');
+        const { rows:[row] } = await client.query('SELECT EXISTS(SELECT 1 FROM inclusive_jobs.users) AS occupied');
+        if (row.occupied) throw new CommandError('Production demonstration seeding requires a fresh database with no accounts.');
+      }
       const password = process.env.DEMO_ACCOUNT_PASSWORD ?? '';
       const passwordBytes = Buffer.byteLength(password);
       if (process.env.INCLUSIVE_JOBS_SEED_DEMO !== 'true' || passwordBytes < 12 || passwordBytes > 72) {
@@ -170,10 +176,18 @@ try {
   if (action === 'check') {
     await query('SELECT 1');
     console.log('Database connection available.');
+  } else if (action === 'status') {
+    let target;
+    try { target = maintenanceTarget(); }
+    catch (error) { throw new CommandError(error.message); }
+    const { rows:[identity] } = await query("SELECT current_database() AS name, to_regclass('inclusive_jobs.schema_migrations') IS NOT NULL AS tracked");
+    if (identity.name !== target.name) throw new CommandError('The connected database name did not match the confirmation.');
+    const versions = identity.tracked ? (await query('SELECT version FROM inclusive_jobs.schema_migrations ORDER BY version')).rows.map(row=>row.version) : [];
+    console.log(versions.length ? 'Tracked migrations: '+versions.join(', ')+'.' : 'No migrations tracked.');
   } else if (action === 'migrate' || action === 'seed') {
     await runWrite(action);
   } else {
-    throw new CommandError('Use check, migrate or seed.');
+    throw new CommandError('Use check, status, migrate or seed.');
   }
 } catch (error) {
   const code = /^[A-Z0-9_]{2,30}$/.test(error.code ?? '') ? ` (${error.code})` : '';

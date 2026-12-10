@@ -16,6 +16,7 @@
     "test": "npm test --workspace backend",
     "db:migrate": "npm run db:migrate --workspace backend",
     "db:seed": "npm run db:seed --workspace backend",
+    "db:status": "npm run db:status --workspace backend",
     "db:check": "npm run db:check --workspace backend",
     "db:test": "npm run db:test --workspace backend",
     "auth:test": "npm run auth:test --workspace backend",

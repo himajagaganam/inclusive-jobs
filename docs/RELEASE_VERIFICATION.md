@@ -29,3 +29,7 @@
 Simulated Edge checks verified transcript editing, microphone permission denial, missing voices, typed fallback and a resulting PostgreSQL search. For manual speech checks, use a device with a microphone and installed voices. In each language, grant permission, speak an example search, edit its transcript before running it, and listen to a response with the correct voice. Repeat with permission denied and with the matching voice removed. Verify that typed commands and visible text remain usable.
 
 See [deployment instructions](DEPLOYMENT.md) for the Render setup and post-deployment smoke checks.
+
+## Stage 11 preparation
+
+Stage 11 local checks opened both modules as the same isolated seeker in Edge, exported and inspected a selectable Hindi A4 résumé, and confirmed that the selected WhatsApp language and categories persisted. The production build passed. Development migration tracking showed 001 through 009. Live Render and production workflows await account setup and approval.

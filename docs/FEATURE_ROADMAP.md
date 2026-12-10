@@ -19,3 +19,7 @@ Provider-owned job creation, preview, edits and lifecycle actions are implemente
 ## Stage 6 update
 
 Applications, interviews, accommodations, accepted-offer vacancy accounting, notification read state, and consent-based NGO suggestions are implemented. Applications assisted by an NGO still require the candidate to review and submit. External calendars, secure attachments, recommendations, external messaging and conversational voice remain future work.
+
+## Stage 11 deployment preparation
+
+Available locally before public deployment: private résumés with three print templates and English, Telugu and Hindi document headings, plus verified-number WhatsApp preferences and mock-tested recruitment notifications. Public deployment and production cross-account tests are Stage 11. Live WhatsApp configuration and approved templates are Stage 11.1. Application-specific résumé sharing remains deferred.

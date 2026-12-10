@@ -2,102 +2,76 @@
 
 **Talent Beyond Barriers**
 
-InclusiveJobs is an accessible employment platform in development for job seekers with disabilities, inclusive employers and NGOs. The project includes a public jobs website, role-specific dashboards, Express health endpoints, and PostgreSQL-backed read-only jobs endpoints.
+Job seekers with disabilities often have to assess a role without reliable information about workplace accessibility, flexible arrangements or accommodations. InclusiveJobs brings that information into job discovery and gives candidates control over what they share throughout recruitment.
 
-## Local development
+## Features
 
-Use Node.js 24 and npm 11. From the repository root, run:
+- Search technical, nontechnical, vocational, domestic and artistic roles. Review confirmed accessibility features and distinguish them from unknown information.
+- Get explainable job recommendations based on your skills and preferences. The deterministic algorithm reweights applicable factors and does not use diagnoses or decide who gets hired.
+- Build private résumés with a guided wizard, reviewed profile import, three templates and browser **Print / Save as PDF**. Résumé headings can use a different language from the website.
+- Track applications, interviews, offers and accommodation requests. In-app notifications work independently of WhatsApp.
+- Use a typed assistant, optional browser speech and the credential-free WhatsApp preview. Automatic WhatsApp application alerts support verified numbers, opt-in and localized templates. Live delivery is pending external configuration and verification.
+- Switch among **English, Telugu and Hindi**. Combine high contrast, dark or soft themes, 200% text sizing, adjustable spacing and reduced motion.
 
-```sh
-npm install
-npm run dev
+| Role | What they can do |
+| --- | --- |
+| Job seeker | Discover, save and apply for jobs, make résumés, and control personal information and alert preferences |
+| Employer | Manage listings, review applicants, arrange interviews and respond to accommodation requests |
+| NGO | Publish authorized listings and provide employment assistance with candidate consent |
+| Administrator | Verify providers, moderate listings, manage account status and review platform analytics |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser["React · Vite · Tailwind CSS"] --> Express["Express · session and role checks"]
+  Express --> Neon[("Neon PostgreSQL")]
+  Neon --> Worker["Committed WhatsApp notification outbox"]
+  Worker -. Optional .-> WhatsApp["Official WhatsApp Cloud API"]
+  WhatsApp -. Signed webhooks .-> Express
 ```
 
-Open the frontend at http://127.0.0.1:5173. The API health endpoint is available directly at http://127.0.0.1:5000/api/health and through Vite at http://127.0.0.1:5173/api/health.
+Express serves the production frontend and its API from one origin. PostgreSQL stores marketplace, recruitment, consent, private résumé and notification records. Authentication uses bcrypt, expiring JWTs in HTTP-only cookies, trusted-origin checks and role- and ownership-scoped access. Production session cookies require HTTPS. [Architecture](docs/ARCHITECTURE.md) · [Database design](docs/DATABASE_DESIGN.md) · [Matching algorithm](docs/MATCHING_ALGORITHM.md)
 
-The backend defaults to port 5000. To set environment variables locally, copy `backend/.env.example` to `backend/.env`. If you change the backend port, update the target in `frontend/vite.config.js` for local development.
+## Run locally
 
-Run `npm test` for the backend API tests and `npm run build` to generate `frontend/dist/`. If PowerShell blocks `npm.ps1`, run the same commands with `npm.cmd`.
+Use Node.js 24 and npm 11. From the repository root:
 
-## Project documentation
+```powershell
+npm.cmd ci
+if (!(Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+```
 
-- [Project blueprint](docs/PROJECT_BLUEPRINT.md)
-- [Technology stack](docs/TECH_STACK_EXPLAINED.md)
-- [Development log](docs/DEVELOPMENT_LOG.md)
-- [Code walkthrough](docs/CODE_WALKTHROUGH.md)
-- [Interview questions](docs/INTERVIEW_QUESTIONS.md)
+Set the **development** Neon URL, JWT secret, trusted origins and confirmed development database name in the ignored `backend/.env`. Keep a separate production database. Then run:
 
-## Stage 2 database setup
+```powershell
+npm.cmd run db:check
+npm.cmd run db:migrate
+npm.cmd run dev
+```
 
-1. Copy `backend/.env.example` to `backend/.env` if needed. Set `DATABASE_URL` to the connection URL from your dedicated Neon development branch and database. Keep the local environment file private.
-2. Run `npm run db:check` to verify the connection. Confirm the branch in Neon and set `INCLUSIVE_JOBS_DEV_DATABASE` to its database name.
-3. Run `npm run db:migrate` to apply pending migrations in the `inclusive_jobs` schema. Running it again checks the recorded checksums and skips applied migrations. The tool rejects unrelated tables and unexpected schema contents.
-4. For fictional demo data, set `INCLUSIVE_JOBS_SEED_DEMO=true` and supply a local `DEMO_ACCOUNT_PASSWORD` of 12 to 72 UTF-8 bytes. Run `npm run db:seed`. Remove the password and disable the opt-in when done. Re-running the seed preserves existing rows.
-5. Run `npm run dev` and see the [API guide](docs/API_GUIDE.md) for public job requests.
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). For clearly labelled fictional listings, follow the opt-in seed instructions. [Environment variables](docs/ENVIRONMENT_VARIABLES.md) · [Deployment and demo seed](docs/DEPLOYMENT.md)
 
-Use `npm test` for checks that work without a configured database. Run `npm run db:test` against the seeded development database. Its write checks create a uniquely named schema inside a PostgreSQL transaction, test seed repeatability and duplicate application rejection, then roll back the entire schema. The API checks read through the normal Express routes against the seeded development tables.
+## Testing and verification
 
-- [Database design and ER diagram](docs/DATABASE_DESIGN.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [API guide](docs/API_GUIDE.md)
+```powershell
+npm.cmd test
+npm.cmd run test:frontend
+npm.cmd run build
+```
 
-## Stage 3 authentication
+Database suites are `db:test`, `auth:test`, `marketplace:test`, `recruitment:test`, `matching:test` and `whatsapp:test`. From the root, run `node --env-file=backend/.env --test backend/scripts/resumes.integration.js backend/scripts/whatsapp-notifications.integration.js` for the two newer modules. Use the development database only.
 
-Set `JWT_SECRET` and `AUTH_TRUSTED_ORIGINS` in the ignored `backend/.env`, then run `npm run db:migrate` and `npm run dev`. Open `http://127.0.0.1:5173/register` or `http://127.0.0.1:5173/login`. Public signup supports seekers, employers and NGOs.
+Stage 10 recorded **46 passing tests**, a **30.8% reduction** in the initial JavaScript entry bundle, a complete keyboard-only application journey and actual **200% browser zoom** on job discovery. Later local verification covered private résumés, selectable multilingual A4 PDFs and mocked notification delivery. [Release verification](docs/RELEASE_VERIFICATION.md)
 
-Use `npm run auth:test` for real PostgreSQL authentication tests against an isolated, rollback-only schema. The command also checks the public job API against the seeded development tables. See [authentication](docs/AUTHENTICATION.md) for cookies, CSRF protection, environment settings and deployment requirements.
+## Screenshots
 
-## Stage 4 public frontend
+| Résumé preview | WhatsApp notification settings |
+| --- | --- |
+| ![Private résumé preview](docs/screenshots/stage-10.1/resume-preview.png) | ![WhatsApp notification preferences](docs/screenshots/stage-10.2/whatsapp-notification-settings.png) |
 
-Open `/` for the public homepage, `/jobs` to search and filter live PostgreSQL listings, and `/jobs/:id` for requirements and reported accessibility. Job filters are held in the URL, so searches can be shared. Listings labeled as fictional demos are examples. Job applications and WhatsApp recruitment are planned.
+[Job discovery at 200% browser zoom](docs/screenshots/stage-10/true-browser-zoom.png) · [Mobile application tracking](docs/screenshots/stage-10/candidate-tracking-mobile.png)
 
-- [Design system](docs/UI_DESIGN_SYSTEM.md)
-- [Accessibility foundation](docs/ACCESSIBILITY.md)
-- [Image and icon sources](docs/ASSETS.md)
+## Deployment and limitations
 
-## Stage 4.1 universal marketplace
-
-Browse a 14-category job marketplace with education, experience, workplace accessibility and open-vacancy filters. Provider registration supports individuals and households as well as organizations. Use the header controls to switch between English, Telugu and Hindi, or adjust accessibility preferences.
-
-Existing development databases require migration 003 before running the expanded fictional seed. Use the guarded `npm run db:migrate` and opted-in `npm run db:seed` commands described above. Run `npm run test:frontend` for localization resource and voice capability tests.
-
-- [Product vision](docs/PRODUCT_VISION.md)
-- [Feature roadmap](docs/FEATURE_ROADMAP.md)
-- [Localization](docs/LOCALIZATION.md)
-- [Voice assistance](docs/VOICE_ASSISTANT.md)
-
-## Stage 5 dynamic marketplace
-
-Apply migrations 004 and 005 with the guarded `npm run db:migrate` command, then start the development servers with `npm run dev`. Employer and NGO dashboards let owners create, preview, edit and manage jobs. A verified provider can submit a draft. An administrator must approve the listing before a separate seeker sees it on `/jobs`. Seekers can update a private profile and save or remove jobs.
-
-To bootstrap a development administrator, confirm the target database as documented above, set `INCLUSIVE_JOBS_CREATE_ADMIN=true`, and supply `ADMIN_DISPLAY_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` privately in the invoking shell environment. Run `npm run admin:create`. The command refuses production mode and leaves any existing account unchanged. Remove the temporary password and opt-in variables from the shell afterward. Public registration continues to prohibit the administrator role.
-
-Run `npm run marketplace:test` for the provider → admin → seeker lifecycle on a rollback-only PostgreSQL schema. See [job lifecycle](docs/JOB_LIFECYCLE.md) for the exact transitions and public visibility rules.
-
-## Stage 6 recruitment
-
-Run the guarded migration command to apply migration 006. Existing approved jobs and Stage 5 dashboards continue to operate. A live job needs a verified provider, listing approval, a future deadline, and remaining vacancies. Use the seeker application preview and provider recruitment dashboard to conduct recruitment.
-
-Run `npm run recruitment:test` to verify ownership, accommodation sharing, consent revocation, and concurrent acceptance of the final vacancy in a temporary PostgreSQL schema.
-
-- [User guide](docs/USER_GUIDE.md)
-- [Application workflow and vacancy accounting](docs/APPLICATION_WORKFLOW.md)
-- [Recruitment guide](docs/RECRUITMENT_GUIDE.md)
-- [Accommodation requests](docs/ACCOMMODATIONS.md)
-- [NGO assistance](docs/NGO_ASSISTANCE.md)
-
-## Stage 7 accessibility and localization
-
-The Stage 7 interface supports English (India), Telugu and Hindi. Use Accessibility settings to combine themes, text sizing up to 200%, spacing and reduced motion. Open Job assistant for typed commands, guided search or optional browser speech. See [accessibility](docs/ACCESSIBILITY.md), [localization](docs/LOCALIZATION.md) and the [assistant guide](docs/VOICE_ASSISTANT.md).
-
-## Stage 8 recommendations and analytics
-
-Candidates can open Recommended for you or ask the assistant to show recommendations. Each role has an Analytics view. Run npm.cmd run matching:test for the isolated PostgreSQL verification. See [the recommendation guide](docs/RECOMMENDATION_ENGINE.md) and [analytics definitions](docs/ANALYTICS_GUIDE.md).
-
-## Stage 9 WhatsApp assistance
-
-Open WhatsApp preview in the footer to search real jobs in English, Telugu or Hindi. No messaging credentials are required. Run npm.cmd run whatsapp:test for isolated mock-transport coverage. The [WhatsApp guide](docs/WHATSAPP.md) covers optional live setup.
-
-## Stage 10 production readiness
-
-Use the [deployment guide](docs/DEPLOYMENT.md) to configure the single Express service on Render with Neon. The [release verification record](docs/RELEASE_VERIFICATION.md) covers browser checks, security, bundle size and remaining manual verification.
+The repository includes a single Render Free web-service Blueprint using Neon. Public deployment is pending verification. Résumé sharing with applications is deferred. Screen-reader and native-speaker review, live WhatsApp delivery and formal accessibility conformance remain unverified. [Deployment guide](docs/DEPLOYMENT.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Feature roadmap](docs/FEATURE_ROADMAP.md)
